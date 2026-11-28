@@ -17,12 +17,10 @@ import org.example.web.ValidacionCliente;
 import org.example.CorreoServicio;
 import java.time.format.DateTimeFormatter;
 import org.example.CorreoPlantillas;
-import org.example.Alojamiento;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Date;
-import java.time.temporal.ChronoUnit;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -436,24 +434,8 @@ public class AdminReservasServlet extends AdminServlet {
                 return;
             }
 
-            Alojamiento alojamiento = alojamientoDAO.buscarPorIdALO(detalle.getAlojamientoId());
-
-            long cantidadNoches = ChronoUnit.DAYS.between(detalle.getFechaIngreso().toLocalDate(), detalle.getFechaSalida().toLocalDate());
-
-            double precioPorNoche = alojamiento.getPrecioParaHuespedes(detalle.getCantidadHuespedes());
-
-            double precioTotal = precioPorNoche * cantidadNoches;
-
-            if (detalle.isMedioDiaExtra()) {
-                precioTotal += precioPorNoche / 2;
-            }
-
-            // Si el administrador fijó el precio, ese es el que se le informa al cliente
-            if (detalle.getPrecioAcordado() != null) {
-                precioTotal = detalle.getPrecioAcordado().doubleValue();
-            }
-
-            String contenido = CorreoPlantillas.reservaModificada(cliente, detalle, precioTotal);
+            // El precio acordado si hay uno; si no, el calculado noche por noche según las temporadas
+            String contenido = CorreoPlantillas.reservaModificada(cliente, detalle, detalle.getPrecioTotal());
 
             CorreoServicio correoServicio = new CorreoServicio();
 

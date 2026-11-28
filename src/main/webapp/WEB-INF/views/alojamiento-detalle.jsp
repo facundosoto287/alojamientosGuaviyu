@@ -28,7 +28,7 @@
 
 
     <!-- CSS propio -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css?v=3">
 
 
     <!-- CSS compartidos -->
@@ -651,22 +651,41 @@
             <!-- Precio -->
             <div class="reserva-precio">
                 <strong id="precioReserva"
+                        data-precio-temporada="${temporadaActual.precio}"
                         data-precio-normal="${alojamiento.precio}"
                         data-precio-2="${alojamiento.precioHasta2}"
                         data-precio-4="${alojamiento.precioHasta4}"
                         data-precio-6="${alojamiento.precioHasta6}">
                     $<fmt:formatNumber
-                        value="${alojamiento.precio}"
+                        value="${empty temporadaActual ? alojamiento.precio : temporadaActual.precio}"
                         pattern="#,##0"/> UY
                 </strong>
-                <span>por noche</span>
+                <span>por noche<c:if test="${not empty temporadaActual}"> · temporada ${fn:toLowerCase(temporadaActual.tipo.nombre)}</c:if></span>
             </div>
 
-            <p class="precio-aclaracion">
-                Los precios son estándar y pueden variar dependiendo de la temporada
-            </p>
+            <c:choose>
+                <c:when test="${hayTemporadas}">
+                    <ul class="temporadas-chips" aria-label="Temporadas">
+                        <c:forEach var="tipo" items="${tiposTemporada}">
+                            <c:set var="esActual" value="${not empty temporadaActual and temporadaActual.tipo == tipo}"/>
+                            <li class="temporada-chip ${esActual ? 'actual' : ''}" ${esActual ? 'aria-current="true"' : ''}>
+                                <c:if test="${esActual}"><span class="temporada-ahora">Ahora</span></c:if>
+                                ${tipo.nombre}
+                            </li>
+                        </c:forEach>
+                    </ul>
+                    <p class="precio-aclaracion temporadas-aclaracion">
+                        Si tu estadía abarca dos temporadas, cada noche se cobra al precio de su temporada.
+                    </p>
+                </c:when>
+                <c:otherwise>
+                    <p class="precio-aclaracion">
+                        Los precios son estándar y pueden variar dependiendo de la temporada
+                    </p>
+                </c:otherwise>
+            </c:choose>
 
-            <c:if test="${alojamiento.nombre eq 'Pampita'}">
+            <c:if test="${alojamiento.nombre eq 'Pampita' and empty temporadaActual}">
                 <p class="precio-aclaracion">
                     En Pampita, el precio por noche también varía según la cantidad de huéspedes
                 </p>
@@ -797,6 +816,16 @@
                            value="1"
                            required>
 
+                    <%-- Aparece al elegir la cantidad que ocupa la última plaza, la del colchón extra --%>
+                    <c:if test="${alojamiento.permiteColchonExtra and alojamiento.capacidad > 1}">
+                        <div class="aviso-colchon" id="avisoColchon" data-desde="${alojamiento.capacidad}"
+                             role="status" hidden>
+                            <strong>🛏️ Incluye un colchón extra</strong>
+                            <span>Con ${alojamiento.capacidad} huéspedes se agrega un colchón extra.
+                                Se suman $ ${colchonPorNoche} por noche.</span>
+                        </div>
+                    </c:if>
+
                 </div>
 
                 <div class="aviso-reserva-corta">
@@ -853,7 +882,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
-<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js"></script>
+<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js?v=2"></script>
 
 <!-- Mapa de la ubicación (Leaflet) -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

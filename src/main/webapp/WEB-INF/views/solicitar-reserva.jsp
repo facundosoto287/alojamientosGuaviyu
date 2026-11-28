@@ -28,7 +28,7 @@
           rel="stylesheet">
 
     <link rel="stylesheet" href="${ctx}/css/header.css">
-    <link rel="stylesheet" href="${ctx}/css/solicitar-reserva.css?v=2">
+    <link rel="stylesheet" href="${ctx}/css/solicitar-reserva.css?v=3">
     <link rel="stylesheet" href="${ctx}/css/footer.css">
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/loading.css">
@@ -353,25 +353,17 @@
 
                     <!--COLCHON EXTRA-->
 
-                    <c:if test="${alojamiento.permiteColchonExtra}">
-                        <div class="medio-dia-opcion">
+                    <!-- No se elige: aparece cuando se ocupa la última plaza de una casa que ofrece colchón -->
+                    <c:if test="${usaColchon}">
+                        <div class="medio-dia-opcion colchon-aviso">
 
-                            <label class="medio-dia-check">
-
-                                <input type="checkbox"
-                                       id="colchonExtra"
-                                       name="colchonExtra"
-                                       value="true">
-
-                                <span>
-                                    ¿Deseás agregar un colchón extra?
-                                </span>
-
-                            </label>
+                            <strong>🛏️ Incluye un colchón extra</strong>
 
                             <p class="medio-dia-ayuda">
-                                Podés agregar un colchón extra durante toda la estadía.
-                                Tiene un costo adicional de $200 por noche.
+                                Esta casa tiene camas para ${alojamiento.capacidad - 1}
+                                ${alojamiento.capacidad == 2 ? 'persona' : 'personas'}.
+                                Con ${cantidadHuespedes} huéspedes se agrega un colchón extra:
+                                son $ ${colchonPorNoche} por noche, ya incluidos en el total.
                             </p>
 
                         </div>
@@ -615,44 +607,54 @@
             <div class="resumen-precios">
 
 
-                <div class="resumen-precio">
+                <!-- Si la estadía abarca dos temporadas hay una fila por cada precio -->
+                <c:if test="${calculo.precioUnico}">
+                    <div class="resumen-precio">
 
-                    <span>
-                        Precio por noche
-                    </span>
+                        <span>
+                            Precio por noche
+                        </span>
 
-                    <strong>
+                        <strong>
 
-                        $
-                        <fmt:formatNumber value="${precioPorNoche}"
-                                          type="number"
-                                          maxFractionDigits="0"/>
+                            $
+                            <fmt:formatNumber value="${calculo.precioPorNoche}"
+                                              type="number"
+                                              maxFractionDigits="0"/>
 
-                    </strong>
+                        </strong>
 
-                </div>
+                    </div>
+                </c:if>
 
 
-                <div class="resumen-precio">
+                <c:forEach var="tramo" items="${calculo.tramos}">
+                    <div class="resumen-precio">
 
-                    <span>
+                        <span>
 
-                        ${cantidadNoches}
+                            ${tramo.noches}
 
-                        ${cantidadNoches == 1 ? 'noche' : 'noches'}
+                            ${tramo.noches == 1 ? 'noche' : 'noches'}
 
-                    </span>
+                            <c:if test="${not calculo.precioUnico}">
+                                × $
+                                <fmt:formatNumber value="${tramo.precio}" type="number" maxFractionDigits="0"/>
+                            </c:if>
 
-                    <strong>
+                        </span>
 
-                        $
-                        <fmt:formatNumber value="${precioTotal}"
-                                          type="number"
-                                          maxFractionDigits="0"/>
+                        <strong>
 
-                    </strong>
+                            $
+                            <fmt:formatNumber value="${tramo.subtotal}"
+                                              type="number"
+                                              maxFractionDigits="0"/>
 
-                </div>
+                        </strong>
+
+                    </div>
+                </c:forEach>
 
 
                 <!-- SOLO APARECE SI MARCA MEDIO DÍA -->
@@ -671,17 +673,18 @@
 
                 </div>
 
-                <c:if test="${alojamiento.permiteColchonExtra}">
-                    <div class="resumen-precio"
-                         id="filaColchonExtra"
-                         hidden>
+                <c:if test="${usaColchon}">
+                    <div class="resumen-precio">
 
                         <span>
                             Colchón extra
                         </span>
 
-                        <strong id="precioColchonExtra">
-                            $ 0
+                        <strong>
+                            $
+                            <fmt:formatNumber value="${calculo.precioColchon}"
+                                              type="number"
+                                              maxFractionDigits="0"/>
                         </strong>
 
                     </div>
@@ -755,19 +758,14 @@
 <script>
 
     const medioDia = document.getElementById("medioDia");
-    const colchonExtra = document.getElementById("colchonExtra");
 
     const filaMedioDia = document.getElementById("filaMedioDia");
     const precioMedioDia = document.getElementById("precioMedioDia");
 
-    const filaColchonExtra = document.getElementById("filaColchonExtra");
-    const precioColchonExtra = document.getElementById("precioColchonExtra");
-
     const precioTotalFinal = document.getElementById("precioTotalFinal");
 
-    const precioPorNoche = Number("${precioPorNoche}");
-    const precioBase = Number("${precioTotal}");
-    const cantidadNoches = Number("${cantidadNoches}");
+    const adicionalPorMedioDia = Number("${calculo.precioMedioDia}"); // media noche del día de salida
+    const precioBase = Number("${precioTotal}"); // noches y, si corresponde, colchón extra
 
     function formatearPrecio(valor) {
 
@@ -786,37 +784,16 @@
 
         if (medioDia && medioDia.checked) {
 
-            const adicionalMedioDia = precioPorNoche / 2;
-
-            total += adicionalMedioDia;
+            total += adicionalPorMedioDia;
 
             filaMedioDia.hidden = false;
 
             precioMedioDia.textContent =
-                formatearPrecio(adicionalMedioDia);
+                formatearPrecio(adicionalPorMedioDia);
 
         } else {
 
             filaMedioDia.hidden = true;
-        }
-
-        if (colchonExtra && colchonExtra.checked) {
-
-            const adicionalColchon = cantidadNoches * 200;
-
-            total += adicionalColchon;
-
-            filaColchonExtra.style.display = "";
-
-            precioColchonExtra.textContent =
-                formatearPrecio(adicionalColchon);
-
-        } else if (filaColchonExtra) {
-
-            precioColchonExtra.textContent =
-                formatearPrecio(0);
-
-            filaColchonExtra.style.display = "none";
         }
 
         precioTotalFinal.textContent =
@@ -827,14 +804,6 @@
         "change",
         actualizarPrecio
     );
-
-    if (colchonExtra) {
-
-        colchonExtra.addEventListener(
-            "change",
-            actualizarPrecio
-        );
-    }
 
 </script>
 <script>

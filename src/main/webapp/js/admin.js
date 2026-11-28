@@ -13,7 +13,12 @@
                 var campo = atributo.name.slice(7); // el navegador pasa los nombres de atributos a minúsculas
                 Array.prototype.forEach.call(ventana.querySelectorAll('input, textarea, select'), function (elemento) {
                     if (elemento.name && elemento.name.toLowerCase() === campo) {
-                        elemento.value = atributo.value;
+                        // En una casilla hay que marcarla o desmarcarla; cambiarle el valor no la marca
+                        if (elemento.type === 'checkbox') {
+                            elemento.checked = atributo.value === 'true';
+                        } else {
+                            elemento.value = atributo.value;
+                        }
                     }
                 });
             });

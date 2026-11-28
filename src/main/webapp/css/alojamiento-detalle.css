@@ -474,6 +474,7 @@ body {
     color: #0d6efd;
 
     font-size: 27px;
+    white-space: nowrap;
 }
 
 
@@ -482,6 +483,106 @@ body {
 
     font-family: "Nunito Sans", sans-serif;
     font-size: 13px;
+}
+
+
+/* Temporadas: BAJA / MEDIA / ALTA, con la de hoy resaltada */
+.temporadas-chips {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+
+    margin: 20px 0 0;
+    padding: 0 0 18px;
+
+    border-bottom: 1px solid #dce5ee;
+    list-style: none;
+}
+
+
+.temporada-chip {
+    position: relative;
+
+    padding: 12px 4px;
+
+    background: #e8f0fd;
+    border: 1px solid #c9dbfa;
+    border-radius: 12px;
+
+    color: #0b47b8;
+
+    font-family: "Nunito Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+
+.temporada-chip.actual {
+    background: #0b2a66;
+    border-color: #0b2a66;
+    color: white;
+
+    box-shadow: 0 6px 14px rgba(11, 42, 102, 0.28);
+}
+
+
+.temporada-ahora {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    padding: 2px 10px;
+
+    background: #f5b820;
+    border-radius: 99px;
+
+    color: #3a2a00;
+
+    font-size: 10px;
+}
+
+
+.temporadas-aclaracion {
+    margin: 14px 0 0;
+
+    color: #718499;
+
+    font-family: "Nunito Sans", sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* Aviso de que la reserva incluye un colchón extra (informativo, no es un error) */
+.aviso-colchon {
+    margin-top: 10px;
+    padding: 12px 14px;
+
+    background: #eef5ff;
+    border: 1px solid #cfe0fb;
+    border-radius: 10px;
+
+    color: #0b3d91;
+
+    font-family: "Nunito Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+
+.aviso-colchon strong {
+    display: block;
+
+    margin-bottom: 2px;
+}
+
+
+.aviso-colchon[hidden] {
+    display: none;
 }
 
 

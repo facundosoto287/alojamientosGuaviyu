@@ -101,6 +101,7 @@ public class AdminAlojamientosServlet extends AdminServlet {
         Double distancia = texto(request, "distanciaApiscina").isEmpty() ? Double.valueOf(0) : decimal(texto(request, "distanciaApiscina"));
 
         boolean permiteMascotas = request.getParameter("permiteMascotas") != null;
+        boolean permiteColchonExtra = request.getParameter("permiteColchonExtra") != null;
 
         String error = null;
         if (nombre.isEmpty() || nombre.length() > 100) {
@@ -109,6 +110,8 @@ public class AdminAlojamientosServlet extends AdminServlet {
             error = "La descripción puede tener hasta 1000 caracteres.";
         } else if (capacidad == null || capacidad < 1 || capacidad > 100) {
             error = "La capacidad debe ser un número entre 1 y 100.";
+        } else if (permiteColchonExtra && capacidad < 2) {
+            error = "Con colchón extra la capacidad tiene que ser de al menos 2 personas.";
         } else if (precio == null || precio < 0 || precio > 10_000_000) {
             error = "El precio debe ser un número válido, mayor o igual a cero.";
         } else if (latitudTexto.isEmpty() != longitudTexto.isEmpty()) {
@@ -127,6 +130,7 @@ public class AdminAlojamientosServlet extends AdminServlet {
 
         Alojamiento alojamiento = new Alojamiento(editando ? id : 0, nombre, descripcion, capacidad, precio, distancia.floatValue());
         alojamiento.setPermiteMascotas(permiteMascotas);
+        alojamiento.setPermiteColchonExtra(permiteColchonExtra);
         alojamiento.setLatitud(latitud);
         alojamiento.setLongitud(longitud);
 

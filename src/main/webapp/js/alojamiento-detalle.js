@@ -261,7 +261,8 @@ function formatearFechaVisible(fecha) {
 const inputHuespedes = document.getElementById("cantidadHuespedes");
 const precioReserva = document.getElementById("precioReserva");
 
-if (inputHuespedes && precioReserva) {
+/* Si hoy rige una temporada, su precio (que ya imprimió el JSP) no cambia con la cantidad de huéspedes */
+if (inputHuespedes && precioReserva && !precioReserva.dataset.precioTemporada) {
     const convertirPrecio = function (valor) {
         if (valor === undefined || valor === null || valor.trim() === "") {
             return null;
@@ -304,4 +305,16 @@ if (inputHuespedes && precioReserva) {
     }
     inputHuespedes.addEventListener("input", actualizarPrecio);
     actualizarPrecio();
+}
+
+/* Colchón extra: el aviso aparece solo cuando la cantidad de huéspedes ocupa la última plaza */
+const avisoColchon = document.getElementById("avisoColchon");
+
+if (avisoColchon && inputHuespedes) {
+    const mostrarAvisoColchon = () => {
+        avisoColchon.hidden = parseInt(inputHuespedes.value, 10) !== Number(avisoColchon.dataset.desde);
+    };
+
+    inputHuespedes.addEventListener("input", mostrarAvisoColchon);
+    mostrarAvisoColchon();
 }

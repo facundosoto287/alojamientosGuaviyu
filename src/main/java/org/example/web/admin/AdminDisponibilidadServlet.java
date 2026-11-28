@@ -81,7 +81,8 @@ public class AdminDisponibilidadServlet extends AdminServlet {
         YearMonth mes = mes(texto(request, "mes"));
 
         try {
-            List<Alojamiento> alojamientos = alojamientoDAO.listarAlojamientos();
+            // En el mismo orden que la planilla de Excel (columnas y listas desplegables)
+            List<Alojamiento> alojamientos = PlanillaOcupacion.ordenar(alojamientoDAO.listarAlojamientos());
             request.setAttribute("alojamientos", alojamientos);
 
             Alojamiento elegido = alojamientoId == null ? null : alojamientoDAO.buscarPorIdALO(alojamientoId);

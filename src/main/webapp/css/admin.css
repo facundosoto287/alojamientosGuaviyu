@@ -1554,3 +1554,110 @@ body.admin-ingreso { display: grid; place-items: center; min-height: 100vh; padd
         align-items: flex-start;
     }
 }
+
+/* ===================== TEMPORADAS ===================== */
+.temp-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin-bottom: 1rem; }
+.temp-cabecera h2 { font-size: 1.2rem; margin: 0; }
+.temp-selector { display: flex; align-items: center; gap: .6rem; margin: 0; font-weight: 700; font-size: .9rem; }
+.temp-selector select { width: auto; min-width: 11rem; margin: 0; }
+.temp-hoy { margin: 0 0 0 auto; color: var(--texto-suave); font-size: .92rem; }
+.temp-hoy strong { color: var(--azul-900); }
+
+.temp-barra { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.temp-tramo {
+    box-sizing: border-box; min-width: 0; height: 58px; display: flex; align-items: center; justify-content: center;
+    border-radius: 4px; overflow: hidden; white-space: nowrap; font-size: .85rem; font-weight: 800;
+}
+.temp-tramo:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+.temp-tramo:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+.temp-tramo.vigente { border: 3px solid var(--naranja); }
+
+/* Colores de cada temporada (barra, etiquetas de la tabla y leyenda) */
+.temp-alta { background: var(--azul-700); color: #fff; }
+.temp-media { background: #6f9ff0; color: var(--azul-950); }
+.temp-baja { background: #c9dbfa; color: var(--azul-900); }
+.temp-sin {
+    background: repeating-linear-gradient(45deg, #eef1f6, #eef1f6 8px, #e2e7ef 8px, #e2e7ef 16px);
+    color: var(--texto-suave); font-weight: 600;
+}
+
+.temp-meses { position: relative; height: 1.4rem; margin-top: .5rem; color: var(--texto-suave); font-size: .82rem; }
+.temp-meses span { position: absolute; top: 0; white-space: nowrap; }
+.temp-meses .ultima { right: 0; }
+
+.temp-leyenda { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin: .6rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
+.temp-leyenda li { display: inline-flex; align-items: center; gap: .45rem; }
+.temp-muestra { width: 16px; height: 16px; border-radius: 4px; box-sizing: border-box; }
+.temp-muestra.vigente { border: 3px solid var(--naranja); background: #fff; }
+
+.temp-tabla td { vertical-align: middle; }
+.temp-tabla .temp-acciones { white-space: nowrap; text-align: right; }
+.temp-acciones form { display: inline-block; margin: 0; }
+.temp-acciones .btn { margin-left: .3rem; padding: .35rem .8rem; font-size: .82rem; }
+.temp-fila-vigente { background: var(--azul-50); }
+.temp-detalle[hidden] { display: none; }
+.temp-detalle td { background: var(--azul-50); }
+.temp-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.temp-chips li { padding: .25rem .7rem; border: 1px solid rgba(7, 29, 74, .12); border-radius: 99px; font-size: .82rem; font-weight: 700; }
+.temp-precio { font-weight: 800; color: var(--azul-900); white-space: nowrap; }
+.temp-etiqueta { display: inline-block; padding: .2rem .75rem; border-radius: 99px; font-size: .8rem; font-weight: 800; }
+
+.temp-formulario { border-color: var(--azul-600); scroll-margin-top: 1rem; }
+.temp-formulario h2 { font-size: 1.2rem; }
+.temp-tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; max-width: 520px; margin: 1rem 0 0; padding: 0; border: 0; }
+.temp-tipos legend { margin-bottom: .4rem; padding: 0; font-weight: 700; font-size: .9rem; }
+.temp-tipos label {
+    display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .75rem .4rem;
+    border: 1px solid #c9dbfa; border-radius: 10px; color: var(--azul-700); font-weight: 800; cursor: pointer;
+}
+.temp-tipos label:has(input:checked) { border: 2px solid var(--azul-700); background: var(--azul-100); }
+.temp-tipos input { width: auto; margin: 0; }
+.temp-aviso { margin: 1rem 0 0; padding: .75rem .9rem; border-radius: 10px; background: var(--amarillo-fondo); color: var(--amarillo); font-size: .9rem; }
+.temp-botones { display: flex; gap: .7rem; margin-top: 1.2rem; }
+.temp-botones .btn-primario { flex: 1; }
+
+/* Formulario: fechas en una fila y un casillero de precio por casa, en dos columnas */
+.temp-fechas { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: .9rem 1rem; margin-top: 1rem; }
+.temp-precios-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin: 1.5rem 0 .7rem; }
+.temp-precios-cabecera h3 { margin: 0; font-size: 1.05rem; }
+.temp-rellenar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-weight: 700; font-size: .9rem; }
+.temp-rellenar label { margin: 0; }
+.temp-rellenar input[type="number"] { width: 8rem; margin: 0; }
+.temp-tabla th.acciones-col { text-align: right; }
+
+.temp-casas {
+    display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column;
+    grid-template-rows: repeat(var(--filas), auto); gap: 0 1.6rem;
+}
+.temp-casa {
+    display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 9.5rem; align-items: center; gap: .7rem;
+    padding: .45rem 0; border-bottom: 1px solid var(--linea);
+}
+.temp-color { width: 16px; height: 16px; border: 1px solid rgba(7, 29, 74, .2); border-radius: 4px; }
+.temp-casa label { font-weight: 700; font-size: .95rem; }
+.temp-base { color: var(--texto-suave); font-size: .82rem; text-align: right; white-space: nowrap; }
+.temp-casillero input { box-sizing: border-box; width: 100%; margin: 0; padding: .45rem .7rem; font-weight: 700; text-align: right; }
+.temp-casillero input::placeholder { font-weight: 400; }
+.temp-casillero input[hidden], .temp-ocupada[hidden] { display: none; }
+.temp-casillero input.con-conflicto { border-color: var(--rojo); background: var(--rojo-fondo); }
+.temp-ocupada {
+    display: block; padding: .3rem .45rem; border-radius: 8px;
+    background: var(--amarillo-fondo); color: var(--amarillo); font-size: .76rem; line-height: 1.25;
+}
+.temp-casillero input.con-conflicto + .temp-ocupada { margin-top: .25rem; background: transparent; color: var(--rojo); padding: 0; }
+
+@media (max-width: 1100px) {
+    .temp-casas { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
+    .temp-hoy { margin-left: 0; }
+}
+
+@media (max-width: 700px) {
+    .temp-fechas { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    .temp-tipos { grid-template-columns: 1fr; }
+    .temp-tramo { font-size: .7rem; }
+    .temp-casa { grid-template-columns: 16px minmax(0, 1fr) 8rem; }
+    .temp-base { display: none; }
+}

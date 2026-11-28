@@ -66,7 +66,8 @@
                                         data-f-latitud="${a.latitud}"
                                         data-f-longitud="${a.longitud}"
                                         data-f-distanciaApiscina="${a.distanciaApiscina}"
-                                        data-f-permiteMascotas="${a.permiteMascotas}">Editar</button>
+                                        data-f-permiteMascotas="${a.permiteMascotas}"
+                                        data-f-permiteColchonExtra="${a.permiteColchonExtra}">Editar</button>
                                 <form action="${base}/alojamientos" method="post"
                                       data-confirmar="¿Eliminar el alojamiento &quot;<c:out value='${a.nombre}'/>&quot;? Esta acción no se puede deshacer.">
                                     <input type="hidden" name="_csrf" value="${csrf}">
@@ -112,6 +113,11 @@
             <label class="campo">
                 <input type="checkbox" name="permiteMascotas">
                 Permite mascotas
+            </label>
+            <label class="campo ancho">
+                <input type="checkbox" name="permiteColchonExtra">
+                La última plaza es con colchón extra
+                <small>La capacidad incluye esa plaza. El colchón se agrega solo cuando se reserva para esa cantidad de personas.</small>
             </label>
             <c:if test="${not empty imagenBase}">
                 <label class="campo ancho">Fotos (opcional)
@@ -185,6 +191,11 @@
             <label class="campo">
                 <input type="checkbox" name="permiteMascotas">
                 Permite mascotas
+            </label>
+            <label class="campo ancho">
+                <input type="checkbox" name="permiteColchonExtra">
+                La última plaza es con colchón extra
+                <small>La capacidad incluye esa plaza. El colchón se agrega solo cuando se reserva para esa cantidad de personas.</small>
             </label>
         </div>
         <div class="modal-pie">

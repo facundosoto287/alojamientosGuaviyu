@@ -761,6 +761,19 @@ body {
     display: none !important;
 }
 
+/* Aviso de que la reserva incluye un colchón extra (informativo, no es un error) */
+.colchon-aviso strong {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #0b2a66;
+}
+
+.colchon-aviso .medio-dia-ayuda {
+    margin: 0;
+}
+
 .solicitud-campo input.campo-error {
     border-color: #dc3545;
     background-color: #fff8f8;

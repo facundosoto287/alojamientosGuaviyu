@@ -31,6 +31,20 @@ public final class PlanillaOcupacion {
     private static final String[] MESES_CORTOS = {"Ene", "Feb", "Mar", "Abr", "May", "Jun",
             "Jul", "Ago", "Set", "Oct", "Nov", "Dic"};
 
+    /**
+     * Las casas en el orden de la planilla de Excel, cada una con su color: {parte del nombre, color}.
+     * Las que comparten nombre ("Quebracho 1", "Quebracho 2"…) van juntas, ordenadas por su número.
+     */
+    private static final String[][] CASAS_EXCEL = {
+            {"pampita", "#C2FEF7"},
+            {"grandiosa", "#D6DCE4"},
+            {"morada", "#FFF2CB"},
+            {"remanso", "#E2EFD9"},
+            {"quebracho", "#FBE4D5"},
+            {"guaviy", "#D9D9FF"},
+            {"anacahuita", "#FFE1FF"}
+    };
+
     private PlanillaOcupacion() {
     }
 
@@ -109,10 +123,10 @@ public final class PlanillaOcupacion {
             return anotado == null || anotado.getColor() == null ? "" : anotado.getColor();
         }
 
-        /** Fondo del casillero: el color elegido o, si no hay, el color suave de la casa. */
+        /** Fondo del casillero: el color elegido o, si no hay, el color de la casa. */
         public String getFondo() {
             String propio = getColorPropio();
-            return propio.isEmpty() ? casa.getColor() + "80" : propio;
+            return propio.isEmpty() ? casa.getColor() : propio;
         }
 
         /** Observación de la reserva, por ejemplo "llega 22 hs, trae mascota" ("" si no hay). */
@@ -323,20 +337,37 @@ public final class PlanillaOcupacion {
 
     /* ===================== Ayudas ===================== */
 
-    /* ===================== Ayudas ===================== */
+    /**
+     * Las casas ordenadas como en el Excel (ver CASAS_EXCEL). Las que no figuran ahí van al final,
+     * en el orden en que venían.
+     */
+    static List<Alojamiento> ordenar(List<Alojamiento> alojamientos) {
+        List<Alojamiento> ordenadas = new ArrayList<>(alojamientos);
+        ordenadas.sort((a, b) -> {
+            int grupoA = grupo(a.getNombre());
+            int grupoB = grupo(b.getNombre());
+            if (grupoA != grupoB) {
+                return Integer.compare(grupoA, grupoB);
+            }
+            return grupoA == CASAS_EXCEL.length ? 0 : a.getNombre().trim().compareToIgnoreCase(b.getNombre().trim());
+        });
+        return ordenadas;
+    }
+
+    /** Posición de la casa en CASAS_EXCEL según su nombre; CASAS_EXCEL.length si no figura. */
+    private static int grupo(String nombre) {
+        String n = nombre == null ? "" : nombre.toLowerCase(ES);
+        for (int i = 0; i < CASAS_EXCEL.length; i++) {
+            if (n.contains(CASAS_EXCEL[i][0])) {
+                return i;
+            }
+        }
+        return CASAS_EXCEL.length;
+    }
 
     /** Color de cada casa: el mismo del Excel según el nombre; si no coincide, uno de la lista. */
-    private static String color(String nombre, int posicion) {
-        String n = nombre == null ? "" : nombre.toLowerCase(ES);
-        if (n.contains("pampita")) return "#C2FEF7";
-        if (n.contains("grandiosa")) return "#D6DCE4";
-        if (n.contains("morada")) return "#FFF2CB";
-        if (n.contains("remanso")) return "#E2EFD9";
-        if (n.contains("quebracho")) return "#FBE4D5";
-        if (n.contains("guaviy")) return "#D9D9FF";
-        if (n.contains("anacahuita")) return "#FFE1FF";
-
-        String[] otros = {"#C2FEF7", "#D6DCE4", "#FFF2CB", "#E2EFD9", "#FBE4D5", "#D9D9FF", "#FFE1FF"};
-        return otros[posicion % otros.length];
+    static String color(String nombre, int posicion) {
+        int grupo = grupo(nombre);
+        return CASAS_EXCEL[grupo < CASAS_EXCEL.length ? grupo : posicion % CASAS_EXCEL.length][1];
     }
 }

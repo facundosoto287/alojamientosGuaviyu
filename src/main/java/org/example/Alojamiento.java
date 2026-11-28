@@ -173,7 +173,14 @@ public class Alojamiento {
                 ", longitud=" + longitud + ", distanciaApiscina=" + distanciaApiscina + "}";
     }
 
+    /** Precio base por noche (fuera de temporada) para esa cantidad de huéspedes. */
     public double getPrecioParaHuespedes(int huespedes) {
+        return precioParaHuespedes(huespedes, precio, precioHasta2, precioHasta4, precioHasta6);
+    }
+
+    /** Igual que getPrecioParaHuespedes, a partir de los precios sueltos (los que trae una consulta). */
+    static double precioParaHuespedes(int huespedes, double precio, Double precioHasta2, Double precioHasta4,
+                                      Double precioHasta6) {
         if (precioHasta2 == null || precioHasta4 == null || precioHasta6 == null) {
             return precio;
         }
@@ -186,11 +193,25 @@ public class Alojamiento {
         return precioHasta6;
     }
 
+    /** true si la última plaza del alojamiento es con un colchón extra. */
     public boolean isPermiteColchonExtra() {
         return permiteColchonExtra;
     }
 
     public void setPermiteColchonExtra(boolean permiteColchonExtra) {
         this.permiteColchonExtra = permiteColchonExtra;
+    }
+
+    /** true si una estadía con esa cantidad de huéspedes lleva el colchón extra. */
+    public boolean usaColchonExtra(int huespedes) {
+        return usaColchonExtra(permiteColchonExtra, capacidad, huespedes);
+    }
+
+    /**
+     * La regla del colchón extra: no lo elige nadie. Se agrega solo cuando el alojamiento lo ofrece
+     * y se ocupa su última plaza (la capacidad ya cuenta a la persona del colchón).
+     */
+    static boolean usaColchonExtra(boolean permiteColchonExtra, int capacidad, int huespedes) {
+        return permiteColchonExtra && capacidad > 1 && huespedes >= capacidad;
     }
 }
