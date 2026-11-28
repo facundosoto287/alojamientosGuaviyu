@@ -366,7 +366,7 @@ public final class PlanillaOcupacion {
     }
 
     /** Color de cada casa: el mismo del Excel según el nombre; si no coincide, uno de la lista. */
-    private static String color(String nombre, int posicion) {
+    static String color(String nombre, int posicion) {
         int grupo = grupo(nombre);
         return CASAS_EXCEL[grupo < CASAS_EXCEL.length ? grupo : posicion % CASAS_EXCEL.length][1];
     }

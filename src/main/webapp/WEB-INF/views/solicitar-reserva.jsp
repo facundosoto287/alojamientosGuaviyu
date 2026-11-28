@@ -615,44 +615,54 @@
             <div class="resumen-precios">
 
 
-                <div class="resumen-precio">
+                <!-- Si la estadía abarca dos temporadas hay una fila por cada precio -->
+                <c:if test="${calculo.precioUnico}">
+                    <div class="resumen-precio">
 
-                    <span>
-                        Precio por noche
-                    </span>
+                        <span>
+                            Precio por noche
+                        </span>
 
-                    <strong>
+                        <strong>
 
-                        $
-                        <fmt:formatNumber value="${precioPorNoche}"
-                                          type="number"
-                                          maxFractionDigits="0"/>
+                            $
+                            <fmt:formatNumber value="${calculo.precioPorNoche}"
+                                              type="number"
+                                              maxFractionDigits="0"/>
 
-                    </strong>
+                        </strong>
 
-                </div>
+                    </div>
+                </c:if>
 
 
-                <div class="resumen-precio">
+                <c:forEach var="tramo" items="${calculo.tramos}">
+                    <div class="resumen-precio">
 
-                    <span>
+                        <span>
 
-                        ${cantidadNoches}
+                            ${tramo.noches}
 
-                        ${cantidadNoches == 1 ? 'noche' : 'noches'}
+                            ${tramo.noches == 1 ? 'noche' : 'noches'}
 
-                    </span>
+                            <c:if test="${not calculo.precioUnico}">
+                                × $
+                                <fmt:formatNumber value="${tramo.precio}" type="number" maxFractionDigits="0"/>
+                            </c:if>
 
-                    <strong>
+                        </span>
 
-                        $
-                        <fmt:formatNumber value="${precioTotal}"
-                                          type="number"
-                                          maxFractionDigits="0"/>
+                        <strong>
 
-                    </strong>
+                            $
+                            <fmt:formatNumber value="${tramo.subtotal}"
+                                              type="number"
+                                              maxFractionDigits="0"/>
 
-                </div>
+                        </strong>
+
+                    </div>
+                </c:forEach>
 
 
                 <!-- SOLO APARECE SI MARCA MEDIO DÍA -->
@@ -765,7 +775,7 @@
 
     const precioTotalFinal = document.getElementById("precioTotalFinal");
 
-    const precioPorNoche = Number("${precioPorNoche}");
+    const adicionalPorMedioDia = Number("${calculo.precioMedioDia}"); // media noche del día de salida
     const precioBase = Number("${precioTotal}");
     const cantidadNoches = Number("${cantidadNoches}");
 
@@ -786,14 +796,12 @@
 
         if (medioDia && medioDia.checked) {
 
-            const adicionalMedioDia = precioPorNoche / 2;
-
-            total += adicionalMedioDia;
+            total += adicionalPorMedioDia;
 
             filaMedioDia.hidden = false;
 
             precioMedioDia.textContent =
-                formatearPrecio(adicionalMedioDia);
+                formatearPrecio(adicionalPorMedioDia);
 
         } else {
 

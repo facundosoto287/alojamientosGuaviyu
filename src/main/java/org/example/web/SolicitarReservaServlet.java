@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpSession;
 import org.example.Alojamiento;
 import org.example.AlojamientoDAO;
 import org.example.Cliente;
+import org.example.CalculoPrecio;
+import org.example.TemporadaDAO;
 
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -31,6 +33,7 @@ public class SolicitarReservaServlet extends HttpServlet {
 
     private final AlojamientoDAO alojamientoDAO = new AlojamientoDAO();
     private final ReservaDao reservaDao = new ReservaDao();
+    private final TemporadaDAO temporadaDAO = new TemporadaDAO();
 
     @Override
     protected void doGet(
@@ -150,11 +153,12 @@ public class SolicitarReservaServlet extends HttpServlet {
             cantidadNoches = ChronoUnit.DAYS.between(fechaIngreso, fechaSalida);
 
 
-            /*Calcular precio.*/
+            /*Calcular precio: cada noche según su temporada. Se calcula con el medio día para mostrar cuánto sumaría.*/
 
-            double precioPorNoche = alojamiento.getPrecioParaHuespedes(cantidadHuespedes);
+            CalculoPrecio calculo = calcularPrecio(alojamiento, cantidadHuespedes,
+                    fechaIngreso, fechaSalida, true, false);
 
-            double precioTotal = precioPorNoche * cantidadNoches;
+            double precioTotal = calculo.getSubtotalNoches();
 
 
             /*Enviar datos al JSP.*/
@@ -171,7 +175,7 @@ public class SolicitarReservaServlet extends HttpServlet {
 
             request.setAttribute("cantidadNoches", cantidadNoches);
 
-            request.setAttribute("precioPorNoche", precioPorNoche);
+            request.setAttribute("calculo", calculo);
 
             request.setAttribute("precioTotal", precioTotal);
 
@@ -183,6 +187,12 @@ public class SolicitarReservaServlet extends HttpServlet {
             throw new ServletException("Error al preparar la solicitud de reserva", e);
         }
     }
+    private CalculoPrecio calcularPrecio(Alojamiento alojamiento, int huespedes, LocalDate ingreso, LocalDate salida,
+                                         boolean medioDiaExtra, boolean colchonExtra) throws SQLException {
+        return CalculoPrecio.calcular(alojamiento.getId(), alojamiento.getPrecioParaHuespedes(huespedes),
+                temporadaDAO.listar(), ingreso, salida, medioDiaExtra, colchonExtra);
+    }
+
     @Override
     protected void doPost(
             HttpServletRequest request,
@@ -331,6 +341,11 @@ public class SolicitarReservaServlet extends HttpServlet {
             reserva.setColchonExtra(colchonExtra);
 
 
+            // El precio se calcula antes de guardar: si no se pueden leer las temporadas, no queda la solicitud a medias
+            CalculoPrecio calculo = calcularPrecio(alojamiento, cantidadHuespedes,
+                    fechaIngreso, fechaSalida, medioDiaExtra, colchonExtra);
+
+
             int idReserva = reservaDao.crearSolicitudReserva(reserva, cliente.getId());
 
 
@@ -352,20 +367,11 @@ public class SolicitarReservaServlet extends HttpServlet {
             }
 
 
-            /*CALCULAR PRECIO*/
+            /*PRECIO*/
 
-            long cantidadNoches = ChronoUnit.DAYS.between(fechaIngreso, fechaSalida);
+            long cantidadNoches = calculo.getNoches();
 
-            double precioPorNoche = alojamiento.getPrecioParaHuespedes(cantidadHuespedes);
-
-            double precioTotal = precioPorNoche * cantidadNoches;
-
-            if (medioDiaExtra) {
-                precioTotal += precioPorNoche / 2;
-            }
-            if (colchonExtra) {
-                precioTotal += cantidadNoches * 200;
-            }
+            double precioTotal = calculo.getTotal();
 
 
             /*ARMAR WHATSAPP*/

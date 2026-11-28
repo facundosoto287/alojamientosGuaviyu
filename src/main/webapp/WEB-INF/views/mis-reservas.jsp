@@ -280,9 +280,19 @@
 
                                 data-estado-reserva="${reserva.estado}"
 
-                                data-noches="${reserva.cantidadNoches}"
+                                data-noches="${reserva.calculo.noches}"
 
-                                data-precio="${reserva.precioPorNoche}"
+                                data-precio="${reserva.calculo.precioPorNoche}"
+
+                                data-precio-unico="${reserva.calculo.precioUnico}"
+
+                                data-cuenta="${reserva.calculo.cuentaNoches}"
+
+                                data-subtotal="${reserva.calculo.subtotalNoches}"
+
+                                data-extra-medio-dia="${reserva.calculo.precioMedioDia}"
+
+                                data-extra-colchon="${reserva.calculo.precioColchon}"
 
                                 data-total="${reserva.precioTotal}"
 
@@ -706,7 +716,8 @@
 
                     <!--PRECIO POR NOCHE-->
 
-                    <div class="fila-precio">
+                    <div class="fila-precio"
+                         id="detalleFilaPrecioNoche">
 
                         <span>
                             Precio por noche

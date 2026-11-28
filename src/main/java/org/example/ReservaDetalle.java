@@ -45,23 +45,11 @@ public class ReservaDetalle {
     /** Precio total que fijó el administrador, o null si la reserva usa el precio calculado. */
     public java.math.BigDecimal getPrecioAcordado() { return reserva.getPrecioAcordado(); }
 
-    /**
-     * Precio calculado de la estadía, con la misma cuenta que "Mis reservas" del cliente:
-     * noches × precio del alojamiento, más media noche si pidió medio día extra y $ 200 por noche de colchón.
-     */
-    public double getPrecioCalculado() {
-        double porNoche = reserva.getPrecioPorNoche();
-        double total = getNoches() * porNoche + (isMedioDiaExtra() ? porNoche / 2 : 0);
-        if (isColchonExtra()) {
-            total += getNoches() * 200;
-        }
-        return total;
-    }
+    /** Cuenta del precio noche por noche (según las temporadas), con los extras. */
+    public CalculoPrecio getCalculo() { return reserva.getCalculo(); }
 
     /** Lo que se cobra por la reserva: el precio acordado si hay uno; si no, el calculado. */
-    public double getPrecioTotal() {
-        return getPrecioAcordado() != null ? getPrecioAcordado().doubleValue() : getPrecioCalculado();
-    }
+    public double getPrecioTotal() { return reserva.getPrecioTotal(); }
 
     /** Precio total para mostrar: "$ 17.500". */
     public String getPrecioTexto() {

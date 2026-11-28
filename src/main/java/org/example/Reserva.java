@@ -12,9 +12,8 @@ public class Reserva {
     private Date fechaSolicitud;
     private int alojamientoId;
     private String nombreAlojamiento;
-    private double precioPorNoche;
-    private int cantidadNoches;
-    private double precioTotal;
+    // Cuenta del precio, noche por noche según las temporadas (null si la consulta no la trae)
+    private CalculoPrecio calculo;
     // Precio total que fijó el administrador (null = se usa el calculado)
     private java.math.BigDecimal precioAcordado;
     private boolean medioDiaExtra;
@@ -112,28 +111,20 @@ public class Reserva {
         this.precioAcordado = precioAcordado;
     }
 
-    public double getPrecioPorNoche() {
-        return precioPorNoche;
+    public CalculoPrecio getCalculo() {
+        return calculo;
     }
 
-    public void setPrecioPorNoche(double precioPorNoche) {
-        this.precioPorNoche = precioPorNoche;
+    public void setCalculo(CalculoPrecio calculo) {
+        this.calculo = calculo;
     }
 
-    public int getCantidadNoches() {
-        return cantidadNoches;
-    }
-
-    public void setCantidadNoches(int cantidadNoches) {
-        this.cantidadNoches = cantidadNoches;
-    }
-
+    /** Lo que se cobra por la reserva: el precio acordado si hay uno; si no, el calculado. */
     public double getPrecioTotal() {
-        return precioTotal;
-    }
-
-    public void setPrecioTotal(double precioTotal) {
-        this.precioTotal = precioTotal;
+        if (precioAcordado != null) {
+            return precioAcordado.doubleValue();
+        }
+        return calculo == null ? 0 : calculo.getTotal();
     }
 
     public boolean isMedioDiaExtra() {

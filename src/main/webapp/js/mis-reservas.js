@@ -15,6 +15,7 @@ const detalleNoches = document.getElementById("detalleNoches");
 const detalleHorarioSalida = document.getElementById("detalleHorarioSalida");
 const detalleMedioDia = document.getElementById("detalleMedioDia");
 
+const detalleFilaPrecioNoche = document.getElementById("detalleFilaPrecioNoche");
 const detallePrecioNoche = document.getElementById("detallePrecioNoche");
 const detalleCalculoNoches = document.getElementById("detalleCalculoNoches");
 const detalleSubtotal = document.getElementById("detalleSubtotal");
@@ -179,23 +180,25 @@ filas.forEach(fila => {
         }
 
 
-        /*PRECIOS*/
-        const subtotalNoches = noches * precio;
+        /*PRECIOS: la cuenta llega hecha desde el servidor, porque cada noche puede tener el precio de otra temporada*/
+        const precioUnico = fila.dataset.precioUnico === "true";
+
+        detalleFilaPrecioNoche.hidden = !precioUnico;
 
         detallePrecioNoche.textContent = "$ " + formatearPrecio(precio);
 
-        detalleCalculoNoches.textContent = noches + (noches === 1 ? " noche" : " noches") + " × $ " + formatearPrecio(precio);
+        detalleCalculoNoches.textContent = precioUnico
+            ? noches + (noches === 1 ? " noche" : " noches") + " × $ " + formatearPrecio(precio)
+            : fila.dataset.cuenta;
 
-        detalleSubtotal.textContent = "$ " + formatearPrecio(subtotalNoches);
+        detalleSubtotal.textContent = "$ " + formatearPrecio(fila.dataset.subtotal);
 
 
         /*PRECIO MEDIO DIA*/
         if (medioDiaExtra) {
-            const precioMedioDia = precio / 2;
-
             detalleFilaMedioDia.hidden = false;
 
-            detallePrecioMedioDia.textContent = "$ " + formatearPrecio(precioMedioDia);
+            detallePrecioMedioDia.textContent = "$ " + formatearPrecio(fila.dataset.extraMedioDia);
 
         } else {
             detalleFilaMedioDia.hidden = true;
@@ -206,12 +209,10 @@ filas.forEach(fila => {
         /*PRECIO COLCHON EXTRA*/
         if (colchonExtra) {
 
-            const precioColchonExtra = noches * 200;
-
             detalleFilaColchonExtra.hidden = false;
 
             detallePrecioColchonExtra.textContent =
-                "$ " + formatearPrecio(precioColchonExtra);
+                "$ " + formatearPrecio(fila.dataset.extraColchon);
 
         } else {
 

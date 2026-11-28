@@ -14,29 +14,22 @@ public class ReservaPlanilla extends ReservaDetalle {
 
     private final String clienteTelefono;
     private final String clienteProcedencia;
-    private final double precioNoche;   // precio por noche del alojamiento
 
     public ReservaPlanilla(Reserva reserva, String alojamientoNombre, Integer clienteId,
                            String clienteNombre, String clienteDocumento, String clienteTelefono,
-                           String clienteProcedencia, double precioNoche) {
+                           String clienteProcedencia) {
         super(reserva, alojamientoNombre, clienteId, clienteNombre, clienteDocumento);
         this.clienteTelefono = clienteTelefono;
         this.clienteProcedencia = clienteProcedencia;
-        this.precioNoche = precioNoche;
-        reserva.setPrecioPorNoche(precioNoche); // lo usa el cálculo del precio (ReservaDetalle)
     }
 
     public String getClienteProcedencia() {
         return clienteProcedencia;
     }
 
-    /** Precio por noche para mostrar: "$ 2.500". */
-    public String getPrecioNocheTexto() {
-        return PlanillaDia.precioTexto(java.math.BigDecimal.valueOf(precioNoche));
-    }
-
     /**
-     * Noches por precio, como en la planilla de Excel: "8 × $ 2.500".
+     * Noches por precio, como en la planilla de Excel: "8 × $ 2.500"
+     * (o "3 × $ 3.000 + 2 × $ 3.800" si la estadía abarca dos temporadas).
      * Si pidió medio día extra se agrega "+ ½".
      * Si el administrador fijó el precio, se muestra ese importe: "$ 15.000 (acordado)".
      */
@@ -45,7 +38,7 @@ public class ReservaPlanilla extends ReservaDetalle {
             return getPrecioTexto() + " (acordado)";
         }
 
-        String cuenta = getNoches()  + " × " + getPrecioNocheTexto();
+        String cuenta = getCalculo() == null ? getNochesTexto() : getCalculo().getCuentaNoches();
         if (isMedioDiaExtra()) {
             cuenta += " + ½";
         }

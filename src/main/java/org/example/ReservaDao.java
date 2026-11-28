@@ -447,6 +447,7 @@ public class ReservaDao {
                 SELECT r.id, r.fechaIngreso, r.fechaSalida, r.cantidadHuespedes, r.estado, r.fechaSolicitud,
                        r.alojamiento_id, r.medioDiaExtra, r.colchon_extra, r.precio_acordado,
                        a.nombre AS alojamiento, a.precio AS precioNoche,
+                       a.precio_hasta_2, a.precio_hasta_4, a.precio_hasta_6,
                        c.id AS cliente_id, c.nombre AS cliente, c.documento
                 FROM reserva r
                 LEFT JOIN alojamiento a ON a.id = r.alojamiento_id
@@ -484,6 +485,8 @@ public class ReservaDao {
                 sentencia.setObject(i + 1, parametros.get(i));
             }
 
+            List<PeriodoTemporada> temporadas = TemporadaDAO.listar(conexion);
+
             try (ResultSet fila = sentencia.executeQuery()) {
                 while (fila.next()) {
                     int idCliente = fila.getInt("cliente_id");
@@ -491,7 +494,7 @@ public class ReservaDao {
                     Reserva reserva = mapearReserva(fila);
                     reserva.setMedioDiaExtra(fila.getBoolean("medioDiaExtra"));
                     reserva.setColchonExtra(fila.getBoolean("colchon_extra"));
-                    leerPrecio(fila, reserva);
+                    leerPrecio(fila, reserva, temporadas);
                     lista.add(new ReservaDetalle(
                             reserva,
                             fila.getString("alojamiento"),
@@ -569,10 +572,28 @@ public class ReservaDao {
         return reservas;
     }
 
-    /** Datos del precio: el del alojamiento por noche y el acordado por el administrador (si hay). */
-    private void leerPrecio(ResultSet fila, Reserva reserva) throws SQLException {
-        reserva.setPrecioPorNoche(fila.getDouble("precioNoche"));
+    /**
+     * Precio de la reserva: la cuenta noche por noche según las temporadas y el precio acordado por el
+     * administrador (si hay). La reserva ya debe tener cargados el medio día y el colchón extra, y la fila
+     * traer precioNoche, precio_hasta_2/4/6 del alojamiento y precio_acordado.
+     */
+    private void leerPrecio(ResultSet fila, Reserva reserva, List<PeriodoTemporada> temporadas) throws SQLException {
+        double base = Alojamiento.precioParaHuespedes(reserva.getCantidadHuespedes(),
+                fila.getDouble("precioNoche"),
+                numero(fila, "precio_hasta_2"),
+                numero(fila, "precio_hasta_4"),
+                numero(fila, "precio_hasta_6"));
+
+        reserva.setCalculo(CalculoPrecio.calcular(reserva.getAlojamientoId(), base, temporadas,
+                reserva.getFechaIngreso().toLocalDate(), reserva.getFechaSalida().toLocalDate(),
+                reserva.isMedioDiaExtra(), reserva.isColchonExtra()));
         reserva.setPrecioAcordado(fila.getBigDecimal("precio_acordado"));
+    }
+
+    /** Número de una columna, o null si está vacía. */
+    private static Double numero(ResultSet fila, String columna) throws SQLException {
+        double valor = fila.getDouble(columna);
+        return fila.wasNull() ? null : valor;
     }
 
     private Reserva mapearReserva(ResultSet resultado) throws SQLException {
@@ -1034,26 +1055,10 @@ public class ReservaDao {
             r.precio_acordado,
 
             a.nombre AS nombreAlojamiento,
-            a.precio AS precioPorNoche,
-
-            DATEDIFF(r.fechaSalida, r.fechaIngreso) AS cantidadNoches,
-
-            COALESCE(
-                r.precio_acordado,
-                DATEDIFF(r.fechaSalida, r.fechaIngreso) * a.precio
-                +
-                CASE
-                    WHEN r.medioDiaExtra = 1
-                    THEN a.precio / 2
-                    ELSE 0
-                END
-                +
-                CASE
-                    WHEN r.colchon_extra = 1
-                    THEN DATEDIFF(r.fechaSalida, r.fechaIngreso) * 200
-                    ELSE 0
-                END
-            ) AS precioTotal
+            a.precio AS precioNoche,
+            a.precio_hasta_2,
+            a.precio_hasta_4,
+            a.precio_hasta_6
 
         FROM reserva r
 
@@ -1072,6 +1077,8 @@ public class ReservaDao {
              PreparedStatement sentencia = conexion.prepareStatement(sql)) {
 
             sentencia.setInt(1, idCliente);
+
+            List<PeriodoTemporada> temporadas = TemporadaDAO.listar(conexion);
 
             try (ResultSet resultado = sentencia.executeQuery()) {
 
@@ -1104,18 +1111,7 @@ public class ReservaDao {
                     );
 
 
-                    reserva.setPrecioPorNoche(
-                            resultado.getDouble("precioPorNoche")
-                    );
-
-
-                    reserva.setCantidadNoches(
-                            resultado.getInt("cantidadNoches")
-                    );
-
-
-                    reserva.setPrecioTotal(resultado.getDouble("precioTotal"));
-                    reserva.setPrecioAcordado(resultado.getBigDecimal("precio_acordado"));
+                    leerPrecio(resultado, reserva, temporadas);
                     reservas.add(reserva);
                 }
             }
@@ -1142,6 +1138,7 @@ public class ReservaDao {
                        r.fechaSolicitud, r.alojamiento_id, r.medioDiaExtra, r.colchon_extra, r.precio_acordado,
                        a.nombre AS alojamiento,
                        a.precio AS precioNoche,
+                       a.precio_hasta_2, a.precio_hasta_4, a.precio_hasta_6,
                        c.id AS cliente_id, c.nombre AS cliente, c.documento, c.telefono, c.procedencia
                 FROM reserva r
                 LEFT JOIN alojamiento a ON a.id = r.alojamiento_id
@@ -1163,6 +1160,8 @@ public class ReservaDao {
             sentencia.setDate(1, Date.valueOf(hasta));
             sentencia.setDate(2, Date.valueOf(desde));
 
+            List<PeriodoTemporada> temporadas = TemporadaDAO.listar(conexion);
+
             try (ResultSet fila = sentencia.executeQuery()) {
                 while (fila.next()) {
                     int idCliente = fila.getInt("cliente_id");
@@ -1171,7 +1170,7 @@ public class ReservaDao {
                     Reserva reserva = mapearReserva(fila);
                     reserva.setMedioDiaExtra(fila.getBoolean("medioDiaExtra"));
                     reserva.setColchonExtra(fila.getBoolean("colchon_extra"));
-                    reserva.setPrecioAcordado(fila.getBigDecimal("precio_acordado"));
+                    leerPrecio(fila, reserva, temporadas);
 
                     lista.add(new ReservaPlanilla(
                             reserva,
@@ -1180,8 +1179,7 @@ public class ReservaDao {
                             fila.getString("cliente"),
                             fila.getString("documento"),
                             fila.getString("telefono"),
-                            fila.getString("procedencia"),
-                            fila.getDouble("precioNoche")));
+                            fila.getString("procedencia")));
                 }
             }
         }
@@ -1345,6 +1343,9 @@ public class ReservaDao {
                r.precio_acordado,
                a.nombre AS alojamiento,
                a.precio AS precioNoche,
+               a.precio_hasta_2,
+               a.precio_hasta_4,
+               a.precio_hasta_6,
                c.id AS cliente_id,
                c.nombre AS cliente,
                c.documento
@@ -1363,6 +1364,8 @@ public class ReservaDao {
 
             sentencia.setInt(1, idReserva);
 
+            List<PeriodoTemporada> temporadas = TemporadaDAO.listar(conexion);
+
             try (ResultSet fila = sentencia.executeQuery()) {
 
                 if (fila.next()) {
@@ -1374,7 +1377,7 @@ public class ReservaDao {
 
                     reserva.setMedioDiaExtra(fila.getBoolean("medioDiaExtra"));
                     reserva.setColchonExtra(fila.getBoolean("colchon_extra"));
-                    leerPrecio(fila, reserva);
+                    leerPrecio(fila, reserva, temporadas);
 
                     return new ReservaDetalle(reserva, fila.getString("alojamiento"), sinCliente ? null : idCliente, fila.getString("cliente"), fila.getString("documento"));
                 }

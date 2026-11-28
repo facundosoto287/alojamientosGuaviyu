@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="${ctx}/css/admin.css?v=5">
+    <link rel="stylesheet" href="${ctx}/css/admin.css?v=7">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/loading.css">
 </head>
 <body class="admin">
@@ -71,6 +71,8 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M6 18a6 6 0 0 1 12 0M12 8V6M10 6h4"/></svg>Servicios</a>
             <a href="${base}/reservas" class="${seccion == 'reservas' ? 'activo' : ''}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Reservas</a>
+            <a href="${base}/temporadas" class="${seccion == 'temporadas' ? 'activo' : ''}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Temporadas</a>
             <a href="${base}/senas" class="${seccion == 'senas' ? 'activo' : ''}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4M6 10v4M18 10v4"/></svg>Señas</a>
             <div class="adm-submenu ${seccion == 'clientes' ? 'abierto' : ''}">

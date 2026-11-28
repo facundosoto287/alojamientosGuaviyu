@@ -173,7 +173,14 @@ public class Alojamiento {
                 ", longitud=" + longitud + ", distanciaApiscina=" + distanciaApiscina + "}";
     }
 
+    /** Precio base por noche (fuera de temporada) para esa cantidad de huéspedes. */
     public double getPrecioParaHuespedes(int huespedes) {
+        return precioParaHuespedes(huespedes, precio, precioHasta2, precioHasta4, precioHasta6);
+    }
+
+    /** Igual que getPrecioParaHuespedes, a partir de los precios sueltos (los que trae una consulta). */
+    static double precioParaHuespedes(int huespedes, double precio, Double precioHasta2, Double precioHasta4,
+                                      Double precioHasta6) {
         if (precioHasta2 == null || precioHasta4 == null || precioHasta6 == null) {
             return precio;
         }

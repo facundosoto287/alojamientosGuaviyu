@@ -21,6 +21,10 @@ import jakarta.servlet.http.HttpSession;
 import org.example.Cliente;
 import org.example.Resena;
 import org.example.ResenaDAO;
+import org.example.PeriodoTemporada;
+import org.example.TemporadaDAO;
+import org.example.TipoTemporada;
+import java.time.LocalDate;
 
 
 @WebServlet("/alojamiento-detalle")
@@ -31,6 +35,8 @@ public class AlojamientoDetalleServlet extends HttpServlet {
     private final ReservaDao ReservaDAO = new ReservaDao();
 
     private final ResenaDAO resenaDAO = new ResenaDAO();
+
+    private final TemporadaDAO temporadaDAO = new TemporadaDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -84,6 +90,15 @@ public class AlojamientoDetalleServlet extends HttpServlet {
             request.setAttribute("logueado", cliente != null);
             request.setAttribute("puedeResenar", puedeResenar);
             request.setAttribute("tieneEstadia", tieneEstadia);
+
+            // ===== Temporadas: la de hoy fija el precio que se muestra =====
+            List<PeriodoTemporada> temporadas = temporadaDAO.listar();
+            LocalDate hoy = LocalDate.now();
+            request.setAttribute("temporadaActual", PeriodoTemporada.buscar(temporadas, id, hoy));
+            // El recuadro BAJA / MEDIA / ALTA solo aparece si hay períodos vigentes o futuros
+            request.setAttribute("hayTemporadas", temporadas.stream()
+                    .anyMatch(p -> p.aplicaA(id) && !p.getHasta().isBefore(hoy)));
+            request.setAttribute("tiposTemporada", TipoTemporada.values());
 
             // Enviar los datos al JSP
             request.setAttribute("alojamiento", alojamiento);

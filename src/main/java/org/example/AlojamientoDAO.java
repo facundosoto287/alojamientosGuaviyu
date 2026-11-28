@@ -172,7 +172,7 @@ public class AlojamientoDAO {
     }
 
     /**
-     * Elimina el alojamiento y sus servicios asociados en una sola transacción.
+     * Elimina el alojamiento, sus servicios asociados y sus períodos de temporada en una sola transacción.
      * Si el alojamiento tiene reservas no borra nada y devuelve false.
      */
     public boolean eliminarAlojamiento(int id) {
@@ -187,6 +187,12 @@ public class AlojamientoDAO {
                         "DELETE FROM alojamiento_servicio WHERE alojamiento_id = ?")) {
                     sentenciaServicios.setInt(1, id);
                     sentenciaServicios.executeUpdate();
+                }
+
+                try (PreparedStatement sentenciaTemporadas = conexion.prepareStatement(
+                        "DELETE FROM temporada WHERE alojamiento_id = ?")) {
+                    sentenciaTemporadas.setInt(1, id);
+                    sentenciaTemporadas.executeUpdate();
                 }
 
                 boolean eliminado;

@@ -261,7 +261,8 @@ function formatearFechaVisible(fecha) {
 const inputHuespedes = document.getElementById("cantidadHuespedes");
 const precioReserva = document.getElementById("precioReserva");
 
-if (inputHuespedes && precioReserva) {
+/* Si hoy rige una temporada, su precio (que ya imprimió el JSP) no cambia con la cantidad de huéspedes */
+if (inputHuespedes && precioReserva && !precioReserva.dataset.precioTemporada) {
     const convertirPrecio = function (valor) {
         if (valor === undefined || valor === null || valor.trim() === "") {
             return null;
