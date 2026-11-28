@@ -26,6 +26,7 @@ import org.example.CalculoPrecio;
 import org.example.TemporadaDAO;
 import org.example.TipoTemporada;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 
 @WebServlet("/alojamiento-detalle")
@@ -102,6 +103,14 @@ public class AlojamientoDetalleServlet extends HttpServlet {
             request.setAttribute("tiposTemporada", TipoTemporada.values());
 
             request.setAttribute("colchonPorNoche", CalculoPrecio.COLCHON_POR_NOCHE);
+
+            // ===== Hasta qué fecha se puede reservar =====
+            LocalDate ultimaFecha = Reserva.ultimaFechaReservable(hoy);
+            request.setAttribute("diasAnticipacion", Reserva.DIAS_ANTICIPACION_MAXIMA);
+            // Una para el calendario (2027-02-26) y otra para leer (26/02/2027)
+            request.setAttribute("ultimaFechaReservable", ultimaFecha.toString());
+            request.setAttribute("ultimaFechaReservableTexto",
+                    ultimaFecha.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
 
             // Enviar los datos al JSP
             request.setAttribute("alojamiento", alojamiento);

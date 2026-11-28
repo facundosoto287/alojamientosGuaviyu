@@ -93,6 +93,11 @@ public class SolicitarReservaServlet extends HttpServlet {
             return;
         }
 
+        if (fechaSalida.isAfter(Reserva.ultimaFechaReservable(LocalDate.now()))) {
+            response.sendRedirect(urlFueraDePlazo(request, alojamientoId));
+            return;
+        }
+
         /*Comprobar sesión.*/
 
         HttpSession session = request.getSession(false);
@@ -194,6 +199,12 @@ public class SolicitarReservaServlet extends HttpServlet {
             throw new ServletException("Error al preparar la solicitud de reserva", e);
         }
     }
+    /** La página del alojamiento, avisando que las fechas pedidas superan el plazo de anticipación. */
+    private String urlFueraDePlazo(HttpServletRequest request, int alojamientoId) {
+        return request.getContextPath() + "/alojamiento-detalle?id=" + alojamientoId
+                + "&aviso=anticipacion#bloqueDisponibilidad";
+    }
+
     private CalculoPrecio calcularPrecio(Alojamiento alojamiento, int huespedes, LocalDate ingreso, LocalDate salida,
                                          boolean medioDiaExtra, boolean colchonExtra) throws SQLException {
         return CalculoPrecio.calcular(alojamiento.getId(), alojamiento.getPrecioParaHuespedes(huespedes),
@@ -256,6 +267,12 @@ public class SolicitarReservaServlet extends HttpServlet {
             if (cantidadHuespedes < 1 || !fechaSalida.isAfter(fechaIngreso)) {
 
                 response.sendRedirect(request.getContextPath() + "/alojamiento-detalle?id=" + alojamientoId);
+                return;
+            }
+
+            // Se vuelve a controlar al enviar: el calendario del navegador no alcanza como restricción
+            if (fechaSalida.isAfter(Reserva.ultimaFechaReservable(LocalDate.now()))) {
+                response.sendRedirect(urlFueraDePlazo(request, alojamientoId));
                 return;
             }
 

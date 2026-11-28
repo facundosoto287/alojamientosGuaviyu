@@ -1,8 +1,17 @@
 package org.example;
 
 import java.sql.Date;
+import java.time.LocalDate;
 
 public class Reserva {
+
+    // Los clientes solo pueden reservar dentro de este plazo: más adelante puede no haber precios definidos
+    public static final int DIAS_ANTICIPACION_MAXIMA = 90;
+
+    /** Último día que puede abarcar (salida incluida) una reserva que un cliente pide hoy. */
+    public static LocalDate ultimaFechaReservable(LocalDate hoy) {
+        return hoy.plusDays(DIAS_ANTICIPACION_MAXIMA);
+    }
 
     private int id;
     private Date fechaIngreso;
