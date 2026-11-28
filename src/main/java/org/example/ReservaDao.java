@@ -252,14 +252,16 @@ public class ReservaDao {
             conexion.setAutoCommit(false);
             try {
                 int capacidad;
+                boolean permiteColchon;
                 try (PreparedStatement bloquear = conexion.prepareStatement(
-                        "SELECT capacidad FROM alojamiento WHERE id = ? FOR UPDATE")) {
+                        "SELECT capacidad, permite_colchon_extra FROM alojamiento WHERE id = ? FOR UPDATE")) {
                     bloquear.setInt(1, reserva.getAlojamientoId());
                     try (ResultSet fila = bloquear.executeQuery()) {
                         if (!fila.next()) {
                             throw new IllegalArgumentException("El alojamiento seleccionado no existe.");
                         }
                         capacidad = fila.getInt(1);
+                        permiteColchon = fila.getBoolean(2);
                     }
                 }
 
@@ -295,14 +297,17 @@ public class ReservaDao {
 
                 int idReserva;
                 try (PreparedStatement insertar = conexion.prepareStatement("""
-                        INSERT INTO reserva (fechaIngreso, fechaSalida, cantidadHuespedes, estado, fechaSolicitud, alojamiento_id)
-                        VALUES (?, ?, ?, ?, ?, ?)""", PreparedStatement.RETURN_GENERATED_KEYS)) {
+                        INSERT INTO reserva (fechaIngreso, fechaSalida, cantidadHuespedes, estado, fechaSolicitud, alojamiento_id,
+                                             colchon_extra)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)""", PreparedStatement.RETURN_GENERATED_KEYS)) {
                     insertar.setDate(1, reserva.getFechaIngreso());
                     insertar.setDate(2, reserva.getFechaSalida());
                     insertar.setInt(3, reserva.getCantidadHuespedes());
                     insertar.setString(4, reserva.getEstado().name());
                     insertar.setDate(5, reserva.getFechaSolicitud());
                     insertar.setInt(6, reserva.getAlojamientoId());
+                    insertar.setBoolean(7, Alojamiento.usaColchonExtra(
+                            permiteColchon, capacidad, reserva.getCantidadHuespedes()));
                     insertar.executeUpdate();
                     try (ResultSet claves = insertar.getGeneratedKeys()) {
                         if (!claves.next()) {
@@ -357,14 +362,16 @@ public class ReservaDao {
                 }
 
                 int capacidad;
+                boolean permiteColchon;
                 try (PreparedStatement bloquear = conexion.prepareStatement(
-                        "SELECT capacidad FROM alojamiento WHERE id = ? FOR UPDATE")) {
+                        "SELECT capacidad, permite_colchon_extra FROM alojamiento WHERE id = ? FOR UPDATE")) {
                     bloquear.setInt(1, alojamientoId);
                     try (ResultSet fila = bloquear.executeQuery()) {
                         if (!fila.next()) {
                             throw new IllegalArgumentException("El alojamiento seleccionado no existe.");
                         }
                         capacidad = fila.getInt(1);
+                        permiteColchon = fila.getBoolean(2);
                     }
                 }
                 if (huespedes > capacidad) {
@@ -404,7 +411,7 @@ public class ReservaDao {
                 try (PreparedStatement actualizar = conexion.prepareStatement("""
                         UPDATE reserva
                         SET fechaIngreso = ?, fechaSalida = ?, cantidadHuespedes = ?, alojamiento_id = ?, medioDiaExtra = ?,
-                            precio_acordado = ?
+                            precio_acordado = ?, colchon_extra = ?
                         WHERE id = ?""")) {
                     actualizar.setDate(1, ingreso);
                     actualizar.setDate(2, salida);
@@ -412,7 +419,8 @@ public class ReservaDao {
                     actualizar.setInt(4, alojamientoId);
                     actualizar.setBoolean(5, medioDiaExtra);
                     actualizar.setBigDecimal(6, precioAcordado);
-                    actualizar.setInt(7, idReserva);
+                    actualizar.setBoolean(7, Alojamiento.usaColchonExtra(permiteColchon, capacidad, huespedes));
+                    actualizar.setInt(8, idReserva);
                     actualizar.executeUpdate();
                 }
 

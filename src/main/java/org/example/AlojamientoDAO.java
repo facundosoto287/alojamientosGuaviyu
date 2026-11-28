@@ -33,9 +33,10 @@ public class AlojamientoDAO {
             distanciaApiscina,
             latitud,
             longitud,
-            permiteMascotas
+            permiteMascotas,
+            permite_colchon_extra
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?)""";
+        VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?)""";
 
         try (Connection conexion = ConexionBD.obtenerConexion();
              PreparedStatement sentencia = conexion.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
@@ -54,6 +55,7 @@ public class AlojamientoDAO {
             guardarCoordenadas(sentencia, 9, alojamiento);
 
             sentencia.setBoolean(11, alojamiento.getPermiteMascotas());
+            sentencia.setBoolean(12, alojamiento.isPermiteColchonExtra());
 
             if (sentencia.executeUpdate() == 0) {
                 return -1;
@@ -126,7 +128,8 @@ public class AlojamientoDAO {
             distanciaApiscina = ?,
             latitud = ?,
             longitud = ?,
-            permiteMascotas = ?
+            permiteMascotas = ?,
+            permite_colchon_extra = ?
         WHERE id = ?""";
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -146,7 +149,8 @@ public class AlojamientoDAO {
             guardarCoordenadas(sentencia, 9, alojamiento);
 
             sentencia.setBoolean(11, alojamiento.getPermiteMascotas());
-            sentencia.setInt(12, alojamiento.getId());
+            sentencia.setBoolean(12, alojamiento.isPermiteColchonExtra());
+            sentencia.setInt(13, alojamiento.getId());
 
             return sentencia.executeUpdate() > 0;
 

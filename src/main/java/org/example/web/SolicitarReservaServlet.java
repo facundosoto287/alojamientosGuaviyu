@@ -155,10 +155,13 @@ public class SolicitarReservaServlet extends HttpServlet {
 
             /*Calcular precio: cada noche según su temporada. Se calcula con el medio día para mostrar cuánto sumaría.*/
 
-            CalculoPrecio calculo = calcularPrecio(alojamiento, cantidadHuespedes,
-                    fechaIngreso, fechaSalida, true, false);
+            // El colchón extra no se elige: va incluido si se ocupa la última plaza de un alojamiento que lo ofrece
+            boolean usaColchon = alojamiento.usaColchonExtra(cantidadHuespedes);
 
-            double precioTotal = calculo.getSubtotalNoches();
+            CalculoPrecio calculo = calcularPrecio(alojamiento, cantidadHuespedes,
+                    fechaIngreso, fechaSalida, true, usaColchon);
+
+            double precioTotal = calculo.getSubtotalNoches() + calculo.getPrecioColchon();
 
 
             /*Enviar datos al JSP.*/
@@ -178,6 +181,10 @@ public class SolicitarReservaServlet extends HttpServlet {
             request.setAttribute("calculo", calculo);
 
             request.setAttribute("precioTotal", precioTotal);
+
+            request.setAttribute("usaColchon", usaColchon);
+
+            request.setAttribute("colchonPorNoche", CalculoPrecio.COLCHON_POR_NOCHE);
 
             request.getRequestDispatcher("/WEB-INF/views/solicitar-reserva.jsp").forward(request, response);
 
@@ -231,8 +238,6 @@ public class SolicitarReservaServlet extends HttpServlet {
 
         boolean medioDiaExtra = request.getParameter("medioDiaExtra") != null;
 
-        boolean colchonExtra = request.getParameter("colchonExtra") != null;
-
 
         try {
 
@@ -270,16 +275,14 @@ public class SolicitarReservaServlet extends HttpServlet {
                 return;
             }
 
-            if (colchonExtra && !alojamiento.isPermiteColchonExtra()) {
-                response.sendRedirect(request.getContextPath() + "/alojamiento-detalle?id=" + alojamientoId);
-                return;
-            }
-
             if (cantidadHuespedes > alojamiento.getCapacidad()) {
 
                 response.sendRedirect(request.getContextPath() + "/alojamiento-detalle?id=" + alojamientoId);
                 return;
             }
+
+            // Se decide acá, con los datos del alojamiento: no se toma nada de lo que mande el formulario
+            boolean colchonExtra = alojamiento.usaColchonExtra(cantidadHuespedes);
 
 
             /*Validar edades*/
@@ -399,8 +402,14 @@ public class SolicitarReservaServlet extends HttpServlet {
             mensaje.append("Noches: ").append(cantidadNoches).append("\n");
 
 
-            mensaje.append("Medio día adicional: ").append(medioDiaExtra ? "Sí" : "No").append("\n\n");
-            mensaje.append("Colchón extra: ").append(colchonExtra ? "Sí" : "No").append("\n\n");
+            mensaje.append("Medio día adicional: ").append(medioDiaExtra ? "Sí" : "No").append("\n");
+
+            // El colchón extra solo se menciona cuando la reserva lo lleva
+            if (colchonExtra) {
+                mensaje.append("Colchón extra: Sí\n");
+            }
+
+            mensaje.append("\n");
 
             /*Edades */
 

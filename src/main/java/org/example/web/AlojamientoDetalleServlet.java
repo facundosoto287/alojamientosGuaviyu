@@ -22,6 +22,7 @@ import org.example.Cliente;
 import org.example.Resena;
 import org.example.ResenaDAO;
 import org.example.PeriodoTemporada;
+import org.example.CalculoPrecio;
 import org.example.TemporadaDAO;
 import org.example.TipoTemporada;
 import java.time.LocalDate;
@@ -99,6 +100,8 @@ public class AlojamientoDetalleServlet extends HttpServlet {
             request.setAttribute("hayTemporadas", temporadas.stream()
                     .anyMatch(p -> p.aplicaA(id) && !p.getHasta().isBefore(hoy)));
             request.setAttribute("tiposTemporada", TipoTemporada.values());
+
+            request.setAttribute("colchonPorNoche", CalculoPrecio.COLCHON_POR_NOCHE);
 
             // Enviar los datos al JSP
             request.setAttribute("alojamiento", alojamiento);

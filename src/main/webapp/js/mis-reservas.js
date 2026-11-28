@@ -30,6 +30,7 @@ const filtroVacio = document.getElementById("filtroVacio");
 const filtroVacioTitulo = document.getElementById("filtroVacioTitulo");
 
 const detalleColchonExtra = document.getElementById("detalleColchonExtra");
+const detalleDatoColchon = document.getElementById("detalleDatoColchon");
 
 const detalleFilaColchonExtra = document.getElementById("detalleFilaColchonExtra");
 
@@ -173,11 +174,9 @@ filas.forEach(fila => {
             detalleMedioDia.textContent = "No";
         }
 
-        if (colchonExtra) {
-            detalleColchonExtra.textContent = "Sí";
-        } else {
-            detalleColchonExtra.textContent = "No";
-        }
+        /*El colchón extra solo se menciona en las reservas que lo llevan*/
+        detalleDatoColchon.hidden = !colchonExtra;
+        detalleColchonExtra.textContent = colchonExtra ? "Sí" : "";
 
 
         /*PRECIOS: la cuenta llega hecha desde el servidor, porque cada noche puede tener el precio de otra temporada*/

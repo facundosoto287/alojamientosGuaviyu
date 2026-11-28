@@ -306,3 +306,15 @@ if (inputHuespedes && precioReserva && !precioReserva.dataset.precioTemporada) {
     inputHuespedes.addEventListener("input", actualizarPrecio);
     actualizarPrecio();
 }
+
+/* Colchón extra: el aviso aparece solo cuando la cantidad de huéspedes ocupa la última plaza */
+const avisoColchon = document.getElementById("avisoColchon");
+
+if (avisoColchon && inputHuespedes) {
+    const mostrarAvisoColchon = () => {
+        avisoColchon.hidden = parseInt(inputHuespedes.value, 10) !== Number(avisoColchon.dataset.desde);
+    };
+
+    inputHuespedes.addEventListener("input", mostrarAvisoColchon);
+    mostrarAvisoColchon();
+}

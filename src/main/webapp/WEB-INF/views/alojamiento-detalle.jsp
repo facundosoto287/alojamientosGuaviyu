@@ -28,7 +28,7 @@
 
 
     <!-- CSS propio -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css?v=2">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css?v=3">
 
 
     <!-- CSS compartidos -->
@@ -816,6 +816,16 @@
                            value="1"
                            required>
 
+                    <%-- Aparece al elegir la cantidad que ocupa la última plaza, la del colchón extra --%>
+                    <c:if test="${alojamiento.permiteColchonExtra and alojamiento.capacidad > 1}">
+                        <div class="aviso-colchon" id="avisoColchon" data-desde="${alojamiento.capacidad}"
+                             role="status" hidden>
+                            <strong>🛏️ Incluye un colchón extra</strong>
+                            <span>Con ${alojamiento.capacidad} huéspedes se agrega un colchón extra.
+                                Se suman $ ${colchonPorNoche} por noche.</span>
+                        </div>
+                    </c:if>
+
                 </div>
 
                 <div class="aviso-reserva-corta">
@@ -872,7 +882,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
-<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js"></script>
+<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js?v=2"></script>
 
 <!-- Mapa de la ubicación (Leaflet) -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

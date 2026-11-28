@@ -685,7 +685,7 @@
 
                     </div>
 
-                    <div>
+                    <div id="detalleDatoColchon">
                         <span>
                             Colchón extra
                         </span>
@@ -811,7 +811,7 @@
 <%@ include file="components/footer.jsp" %>
 
 
-<script src="${ctx}/js/mis-reservas.js"></script>
+<script src="${ctx}/js/mis-reservas.js?v=2"></script>
 
 
 </body>

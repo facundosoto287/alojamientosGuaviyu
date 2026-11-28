@@ -557,6 +557,35 @@ body {
 }
 
 
+/* Aviso de que la reserva incluye un colchón extra (informativo, no es un error) */
+.aviso-colchon {
+    margin-top: 10px;
+    padding: 12px 14px;
+
+    background: #eef5ff;
+    border: 1px solid #cfe0fb;
+    border-radius: 10px;
+
+    color: #0b3d91;
+
+    font-family: "Nunito Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+
+.aviso-colchon strong {
+    display: block;
+
+    margin-bottom: 2px;
+}
+
+
+.aviso-colchon[hidden] {
+    display: none;
+}
+
+
 /* Disponibilidad */
 .disponibilidad {
     margin-top: 18px;
