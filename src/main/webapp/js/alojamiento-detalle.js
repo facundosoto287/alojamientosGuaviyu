@@ -141,6 +141,9 @@ document
     });
 
 
+/* Último día que se puede reservar (hoy más el plazo de anticipación) y su mensaje de error: vienen del servidor */
+const { fechaMaxima, mensajePlazo } = document.getElementById("calendarioReserva").dataset;
+
 /* Crear calendario */
 const calendarioReserva = flatpickr("#calendarioReserva", {
 
@@ -168,6 +171,25 @@ const calendarioReserva = flatpickr("#calendarioReserva", {
     },
 
     onChange: function (fechasSeleccionadas) {
+
+        /* Una fecha fuera del plazo se puede tocar, pero muestra el error y se descarta la selección */
+        if (fechasSeleccionadas.some(fecha => convertirFecha(fecha) > fechaMaxima)) {
+
+            mensajeReserva.textContent = mensajePlazo;
+
+            mensajeReserva.hidden = false;
+
+            /* El segundo "false" deja el calendario en el mes que la persona está mirando */
+            calendarioReserva.clear(true, false);
+
+            inputFechaIngreso.value = "";
+            inputFechaSalida.value = "";
+
+            inputFechaIngresoVisible.value = "";
+            inputFechaSalidaVisible.value = "";
+
+            return;
+        }
 
         if (fechasSeleccionadas.length === 1) {
 

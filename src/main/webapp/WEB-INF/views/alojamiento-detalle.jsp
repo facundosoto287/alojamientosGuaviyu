@@ -699,17 +699,25 @@
                 </p>
 
 
+                <%-- Error que se muestra si se pide una fecha fuera del plazo: lo usan esta página y el calendario --%>
+                <c:set var="mensajePlazo" value="No podés reservar con más de ${diasAnticipacion} días de anticipación. Elegí fechas hasta el ${ultimaFechaReservableTexto}, incluido el día de salida. Para más adelante puede que todavía no estén definidos los precios."/>
+
                 <!-- Calendario -->
                 <div class="calendario-reserva">
                     <input type="text"
                            id="calendarioReserva"
                            class="calendario-reserva-input"
+                           data-fecha-maxima="${ultimaFechaReservable}"
+                           data-mensaje-plazo="${mensajePlazo}"
                            aria-label="Seleccionar fechas de reserva">
                 </div>
 
+                <%-- Aparece ya al cargar si el servidor rechazó unas fechas fuera de plazo --%>
                 <div id="mensajeReserva"
                      class="mensaje-reserva"
-                     hidden>
+                     role="alert"
+                     ${param.aviso == 'anticipacion' ? '' : 'hidden'}>
+                    <c:if test="${param.aviso == 'anticipacion'}">${mensajePlazo}</c:if>
                 </div>
 
                 <!-- Fechas ocupadas enviadas desde Java -->
@@ -881,7 +889,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
-<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js?v=2"></script>
+<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js?v=3"></script>
 
 <!-- Mapa de la ubicación (Leaflet) -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
