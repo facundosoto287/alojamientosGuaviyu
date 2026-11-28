@@ -28,7 +28,7 @@
 
 
     <!-- CSS propio -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css?v=3">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css?v=4">
 
 
     <!-- CSS compartidos -->
@@ -194,9 +194,8 @@
 
 
                 <!-- Descripción completa -->
-                <p class="detalle-descripcion">
-                    ${alojamiento.descripcion}
-                </p>
+                <%-- El texto va pegado a las etiquetas: el CSS muestra los saltos de línea tal como se escribieron --%>
+                <p class="detalle-descripcion"><c:out value="${alojamiento.descripcion}"/></p>
 
                 <div class="detalle-accion-fija">
 
