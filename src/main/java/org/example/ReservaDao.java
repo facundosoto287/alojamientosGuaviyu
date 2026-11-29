@@ -1244,6 +1244,7 @@ public class ReservaDao {
         WHERE estado = 'CONFIRMADA'
           AND correo_resena_enviado = FALSE
           AND fechaSalida < CURDATE()
+          AND fechaSalida >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
         """;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
