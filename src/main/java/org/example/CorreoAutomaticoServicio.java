@@ -1,5 +1,7 @@
 package org.example;
 
+import jakarta.mail.AuthenticationFailedException;
+
 import java.util.List;
 
 public class CorreoAutomaticoServicio {
@@ -15,11 +17,17 @@ public class CorreoAutomaticoServicio {
     }
 
     public void procesarCorreos() {
-        procesarRecordatorios();
-        procesarSolicitudesResena();
+        try {
+            procesarRecordatorios();
+            procesarSolicitudesResena();
+        } catch (AuthenticationFailedException e) {
+            // Si el servidor rechaza el acceso, insistir con cada reserva solo empeora el bloqueo de la cuenta
+            System.err.println("El servidor de correo rechazó el usuario o la contraseña. Se reintenta en una hora.");
+            e.printStackTrace();
+        }
     }
 
-    private void procesarRecordatorios() {
+    private void procesarRecordatorios() throws AuthenticationFailedException {
 
         List<Reserva> reservas = reservaDao.listarParaRecordatorio();
 
@@ -49,6 +57,9 @@ public class CorreoAutomaticoServicio {
 
                 System.out.println("Recordatorio enviado para reserva #" + reserva.getId());
 
+            } catch (AuthenticationFailedException e) {
+                throw e;
+
             } catch (Exception e) {
 
                 System.err.println("No se pudo enviar el recordatorio de la reserva #" + reserva.getId());
@@ -58,7 +69,7 @@ public class CorreoAutomaticoServicio {
         }
     }
 
-    private void procesarSolicitudesResena() {
+    private void procesarSolicitudesResena() throws AuthenticationFailedException {
 
         List<Reserva> reservas = reservaDao.listarParaSolicitarResena();
 
@@ -102,6 +113,9 @@ public class CorreoAutomaticoServicio {
                 reservaDao.marcarCorreoResenaEnviado(reserva.getId());
 
                 System.out.println("Correo de reseña enviado para reserva #" + reserva.getId());
+
+            } catch (AuthenticationFailedException e) {
+                throw e;
 
             } catch (Exception e) {
 
