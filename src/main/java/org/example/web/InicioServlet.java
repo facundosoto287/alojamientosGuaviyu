@@ -68,6 +68,8 @@ public class InicioServlet extends HttpServlet {
         }
         request.setAttribute("serviciosPorAlojamiento", serviciosPorAlojamiento);
 
+        Seo.inicio(request, alojamientos);
+
         request.getRequestDispatcher("/WEB-INF/views/inicio.jsp")
                 .forward(request, response);
     }
