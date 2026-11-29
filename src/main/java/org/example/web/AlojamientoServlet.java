@@ -26,6 +26,8 @@ public class AlojamientoServlet extends HttpServlet {
         List<Alojamiento> alojamientos = alojamientoDAO.listarAlojamientos();
         request.setAttribute("alojamientos", alojamientos);
 
+        Seo.listado(request, alojamientos);
+
         request.getRequestDispatcher("/WEB-INF/views/alojamientos.jsp")
                 .forward(request, response);
     }

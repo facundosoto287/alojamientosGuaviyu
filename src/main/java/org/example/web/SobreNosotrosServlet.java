@@ -65,6 +65,8 @@ public class SobreNosotrosServlet extends HttpServlet {
         request.setAttribute("equipo", equipo);
         request.setAttribute("paginaActiva", "sobre-nosotros");
 
+        Seo.sobreNosotros(request);
+
         request.getRequestDispatcher("/WEB-INF/views/sobreNosotros.jsp")
                 .forward(request, response);
     }
