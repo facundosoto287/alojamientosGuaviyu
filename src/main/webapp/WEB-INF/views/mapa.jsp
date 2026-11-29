@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mapa | Alojamientos Guaviyú</title>
+    <jsp:include page="/WEB-INF/views/components/seo.jsp"/>
     <%@ include file="/WEB-INF/views/components/favicon.jsp" %>
 
     <!-- Leaflet: librería gratuita de mapas (no necesita clave) -->

@@ -54,6 +54,8 @@ public class MapaServlet extends HttpServlet {
         request.setAttribute("datosMapa", armarJson(alojamientos, promedios));
         request.setAttribute("paginaActiva", "mapa");
 
+        Seo.mapa(request);
+
         request.getRequestDispatcher("/WEB-INF/views/mapa.jsp")
                 .forward(request, response);
     }

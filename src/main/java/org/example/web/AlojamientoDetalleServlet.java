@@ -116,6 +116,8 @@ public class AlojamientoDetalleServlet extends HttpServlet {
             request.setAttribute("alojamiento", alojamiento);
             request.setAttribute("servicios", servicios);
 
+            Seo.alojamiento(request, alojamiento);
+
             request.getRequestDispatcher("/WEB-INF/views/alojamiento-detalle.jsp")
                     .forward(request, response);
 
