@@ -15,7 +15,6 @@ import org.example.SenaDAO;
 import org.example.web.LoginServlet;
 import org.example.web.ValidacionCliente;
 import org.example.CorreoServicio;
-import java.time.format.DateTimeFormatter;
 import org.example.CorreoPlantillas;
 
 import java.io.IOException;
@@ -250,9 +249,9 @@ public class AdminReservasServlet extends AdminServlet {
             reservaDao.editarReservaAdmin(id, clienteId, alojamientoId, ingreso, salida, huespedes, medioDiaExtra,
                     precioAcordado);
 
-            enviarCorreoReservaModificada(id);
+            String avisoCorreo = enviarCorreoReservaModificada(id);
 
-            avisoOk(request, "Reserva #" + id + " actualizada.");
+            avisoOk(request, "Reserva #" + id + " actualizada." + avisoCorreo);
 
         } catch (IllegalArgumentException e) {
             avisoError(request, e.getMessage());
@@ -271,57 +270,9 @@ public class AdminReservasServlet extends AdminServlet {
         switch (reservaDao.confirmarReservaConResultado(id)) {
 
             case CONFIRMADA -> {
-
-                // La reserva ya quedó confirmada.
-                avisoOk(request, "Reserva #" + id + " confirmada. Las fechas quedaron ocupadas.");
-
-                try {
-
-                    // Buscar los datos completos de la reserva confirmada.
-                    ReservaDetalle detalle = reservaDao.listarDetalle(
-                                    null,
-                                    null,
-                                    null,
-                                    null
-                            )
-                            .stream()
-                            .filter(r -> r.getId() == id)
-                            .findFirst()
-                            .orElse(null);
-
-                    if (detalle == null || detalle.getClienteId() == null) {
-                        log("La reserva #" + id + " se confirmó, pero no se encontró el cliente.");
-                        return;
-                    }
-
-                    Cliente cliente = clienteDAO.buscarPorId(detalle.getClienteId());
-
-                    if (cliente == null || cliente.getEmail() == null || cliente.getEmail().isBlank()) {
-
-                        log("La reserva #" + id + " se confirmó, pero el cliente no tiene correo.");
-                        return;
-                    }
-
-                    DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-                    String fechaIngreso = detalle.getFechaIngreso().toLocalDate().format(formatoFecha);
-
-                    String fechaSalida = detalle.getFechaSalida().toLocalDate().format(formatoFecha);
-
-                    String contenido = CorreoPlantillas.reservaConfirmada(cliente, detalle);
-
-                    CorreoServicio correoServicio = new CorreoServicio();
-
-                    correoServicio.enviar(cliente.getEmail(), "Reserva confirmada - Alojamientos Guaviyú", contenido);
-
-                    log("Correo de confirmación enviado a " + cliente.getEmail() + " para la reserva #" + id);
-
-                } catch (Exception e) {
-
-                    // La reserva sigue confirmada aunque falle el correo.
-                    log("La reserva #" + id + " se confirmó, pero no se pudo enviar el correo.", e);
-                    e.printStackTrace();
-                }
+                // La reserva ya quedó confirmada, aunque después falle el correo.
+                String avisoCorreo = enviarCorreoReservaConfirmada(id);
+                avisoOk(request, "Reserva #" + id + " confirmada. Las fechas quedaron ocupadas." + avisoCorreo);
             }
 
             case NO_PENDIENTE -> avisoError(request, "La reserva #" + id + " ya no está pendiente.");
@@ -329,6 +280,49 @@ public class AdminReservasServlet extends AdminServlet {
             case FECHAS_OCUPADAS -> avisoError(request, "No se puede confirmar la reserva #" + id + ": las fechas se superponen con otra reserva confirmada.");
 
             default -> avisoError(request, "No se pudo confirmar la reserva #" + id + ".");
+        }
+    }
+
+    /* Los avisos que se suman al mensaje del panel cuando el cliente no recibe el correo */
+    private static final String CLIENTE_SIN_CORREO =
+            " El cliente no tiene correo: avisale por teléfono o WhatsApp.";
+    private static final String CORREO_NO_ENVIADO =
+            " No se pudo enviar el correo al cliente: avisale por teléfono o WhatsApp.";
+
+    /** Envía el correo de confirmación. Devuelve "" si salió, o el aviso para el administrador. */
+    private String enviarCorreoReservaConfirmada(int idReserva) {
+        try {
+            // Buscar los datos completos de la reserva confirmada.
+            ReservaDetalle detalle = reservaDao.listarDetalle(null, null, null, null)
+                    .stream()
+                    .filter(r -> r.getId() == idReserva)
+                    .findFirst()
+                    .orElse(null);
+
+            if (detalle == null || detalle.getClienteId() == null) {
+                log("La reserva #" + idReserva + " se confirmó, pero no se encontró el cliente.");
+                return CORREO_NO_ENVIADO;
+            }
+
+            Cliente cliente = clienteDAO.buscarPorId(detalle.getClienteId());
+
+            if (cliente == null || cliente.getEmail() == null || cliente.getEmail().isBlank()) {
+                log("La reserva #" + idReserva + " se confirmó, pero el cliente no tiene correo.");
+                return CLIENTE_SIN_CORREO;
+            }
+
+            String contenido = CorreoPlantillas.reservaConfirmada(cliente, detalle);
+
+            CorreoServicio correoServicio = new CorreoServicio();
+
+            correoServicio.enviar(cliente.getEmail(), "Reserva confirmada - Alojamientos Guaviyú", contenido);
+
+            log("Correo de confirmación enviado para la reserva #" + idReserva);
+            return "";
+
+        } catch (Exception e) {
+            log("La reserva #" + idReserva + " se confirmó, pero no se pudo enviar el correo.", e);
+            return CORREO_NO_ENVIADO;
         }
     }
 
@@ -345,8 +339,9 @@ public class AdminReservasServlet extends AdminServlet {
             try {
                 senaDAO.cancelarGuardandoSena(id, importe);
 
-                enviarCorreoReservaCancelada(id);
-                avisoOk(request, "Reserva #" + id + " cancelada. La seña quedó a favor del cliente por 6 meses (ver Señas).");
+                String avisoCorreo = enviarCorreoReservaCancelada(id);
+                avisoOk(request, "Reserva #" + id + " cancelada. La seña quedó a favor del cliente por 6 meses (ver Señas)."
+                        + avisoCorreo);
             } catch (IllegalArgumentException e) {
                 avisoError(request, e.getMessage());
             }
@@ -354,8 +349,8 @@ public class AdminReservasServlet extends AdminServlet {
         }
 
         if (id != null && reservaDao.cancelarReserva(id)) {
-            enviarCorreoReservaCancelada(id);
-            avisoOk(request, "Reserva #" + id + " cancelada. Si estaba confirmada, las fechas quedaron libres.");
+            String avisoCorreo = enviarCorreoReservaCancelada(id);
+            avisoOk(request, "Reserva #" + id + " cancelada. Si estaba confirmada, las fechas quedaron libres." + avisoCorreo);
         }
     }
 
@@ -369,7 +364,7 @@ public class AdminReservasServlet extends AdminServlet {
     }
 
 
-    private void enviarCorreoReservaCancelada(int idReserva) {
+    private String enviarCorreoReservaCancelada(int idReserva) {
         try {
             ReservaDetalle detalle = reservaDao.listarDetalle(
                                     null,
@@ -384,7 +379,7 @@ public class AdminReservasServlet extends AdminServlet {
 
             if (detalle == null || detalle.getClienteId() == null) {
                 log("No se pudo enviar el correo de cancelación " + "de la reserva #" + idReserva + ": no se encontró el cliente.");
-                return;
+                return CORREO_NO_ENVIADO;
             }
 
             Cliente cliente = clienteDAO.buscarPorId(detalle.getClienteId());
@@ -393,7 +388,7 @@ public class AdminReservasServlet extends AdminServlet {
 
                 log("No se pudo enviar el correo de cancelación " + "de la reserva #" + idReserva + ": el cliente no tiene correo.");
 
-                return;
+                return CLIENTE_SIN_CORREO;
             }
 
             String contenido = CorreoPlantillas.reservaCancelada(cliente, detalle);
@@ -401,14 +396,16 @@ public class AdminReservasServlet extends AdminServlet {
             CorreoServicio correoServicio = new CorreoServicio();
 
             correoServicio.enviar(cliente.getEmail(), "Reserva cancelada - Alojamientos Guaviyú", contenido);
-            log("Correo de cancelación enviado a " + cliente.getEmail() + " para la reserva #" + idReserva);
+            log("Correo de cancelación enviado para la reserva #" + idReserva);
+            return "";
 
         } catch (Exception e) {
             log("La reserva #" + idReserva + " fue cancelada, pero no se pudo enviar el correo.", e);
+            return CORREO_NO_ENVIADO;
         }
     }
 
-    private void enviarCorreoReservaModificada(int idReserva) {
+    private String enviarCorreoReservaModificada(int idReserva) {
         try {
             ReservaDetalle detalle = reservaDao.listarDetalle(
                                     null,
@@ -424,14 +421,14 @@ public class AdminReservasServlet extends AdminServlet {
             if (detalle == null || detalle.getClienteId() == null) {
                 log("No se pudo enviar el correo de modificación " + "de la reserva #" + idReserva);
 
-                return;
+                return CORREO_NO_ENVIADO;
             }
             Cliente cliente = clienteDAO.buscarPorId(detalle.getClienteId());
 
             if (cliente == null || cliente.getEmail() == null || cliente.getEmail().isBlank()) {
                 log("La reserva #" + idReserva + " se modificó, pero el cliente no tiene correo.");
 
-                return;
+                return CLIENTE_SIN_CORREO;
             }
 
             // El precio acordado si hay uno; si no, el calculado noche por noche según las temporadas
@@ -441,11 +438,13 @@ public class AdminReservasServlet extends AdminServlet {
 
             correoServicio.enviar(cliente.getEmail(), "Reserva modificada - Alojamientos Guaviyú", contenido);
 
-            log("Correo de modificación enviado a " + cliente.getEmail() + " para la reserva #" + idReserva);
+            log("Correo de modificación enviado para la reserva #" + idReserva);
+            return "";
 
         } catch (Exception e) {
             log("La reserva #" + idReserva + " se modificó, pero no se pudo enviar el correo.", e);
             e.printStackTrace();
+            return CORREO_NO_ENVIADO;
         }
     }
 
