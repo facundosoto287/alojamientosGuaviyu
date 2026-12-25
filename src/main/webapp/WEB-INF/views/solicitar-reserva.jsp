@@ -28,7 +28,7 @@
           rel="stylesheet">
 
     <link rel="stylesheet" href="${ctx}/css/header.css">
-    <link rel="stylesheet" href="${ctx}/css/solicitar-reserva.css?v=3">
+    <link rel="stylesheet" href="${ctx}/css/solicitar-reserva.css?v=4">
     <link rel="stylesheet" href="${ctx}/css/footer.css">
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/loading.css">
@@ -710,6 +710,31 @@
 
 
             </div>
+
+
+            <!-- Si la estadía toca más de una temporada, se aclara qué noches cae en cada una -->
+            <c:if test="${calculo.variasTemporadas}">
+                <div class="resumen-temporadas" role="note">
+
+                    <strong>Tu estadía abarca más de una temporada</strong>
+
+                    <p>Cada noche se cobra al precio de su temporada:</p>
+
+                    <ul>
+                        <c:forEach var="segmento" items="${calculo.segmentos}">
+                            <li>
+                                <span>
+                                    ${segmento.noches} ${segmento.noches == 1 ? 'noche' : 'noches'}
+                                    (del ${segmento.desdeTexto} al ${segmento.hastaTexto}):
+                                    ${segmento.nombre}
+                                </span>
+                                <b>$ <fmt:formatNumber value="${segmento.precio}" type="number" maxFractionDigits="0"/> por noche</b>
+                            </li>
+                        </c:forEach>
+                    </ul>
+
+                </div>
+            </c:if>
 
 
             <!-- AVISO -->
