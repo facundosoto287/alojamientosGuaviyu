@@ -28,7 +28,7 @@
 
 
     <!-- CSS propio -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css?v=4">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css?v=5">
 
 
     <!-- CSS compartidos -->
@@ -662,24 +662,31 @@
                 <span>por noche<c:if test="${not empty temporadaActual}"> · temporada ${fn:toLowerCase(temporadaActual.tipo.nombre)}</c:if></span>
             </div>
 
+            <%-- BAJA / MEDIA / ALTA: solo si esta casa tiene períodos cargados que todavía no terminaron --%>
+            <c:if test="${hayTemporadas}">
+                <ul class="temporadas-chips" aria-label="Temporadas">
+                    <c:forEach var="tipo" items="${tiposTemporada}">
+                        <c:set var="esActual" value="${not empty temporadaActual and temporadaActual.tipo == tipo}"/>
+                        <li class="temporada-chip ${esActual ? 'actual' : ''}" ${esActual ? 'aria-current="true"' : ''}>
+                            <c:if test="${esActual}"><span class="temporada-ahora">Ahora</span></c:if>
+                            ${tipo.nombre}
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:if>
+
             <c:choose>
-                <c:when test="${hayTemporadas}">
-                    <ul class="temporadas-chips" aria-label="Temporadas">
-                        <c:forEach var="tipo" items="${tiposTemporada}">
-                            <c:set var="esActual" value="${not empty temporadaActual and temporadaActual.tipo == tipo}"/>
-                            <li class="temporada-chip ${esActual ? 'actual' : ''}" ${esActual ? 'aria-current="true"' : ''}>
-                                <c:if test="${esActual}"><span class="temporada-ahora">Ahora</span></c:if>
-                                ${tipo.nombre}
-                            </li>
-                        </c:forEach>
-                    </ul>
-                    <p class="precio-aclaracion temporadas-aclaracion">
-                        Si tu estadía abarca dos temporadas, cada noche se cobra al precio de su temporada.
-                    </p>
+                <%-- Hoy no rige ninguna temporada (haya períodos cargados o no): se avisa que el precio es el estándar --%>
+                <c:when test="${empty temporadaActual}">
+                    <div class="aviso-precio-estandar" role="note">
+                        <strong>Precio estándar</strong>
+                        <span>En este momento no estamos en ninguna temporada, por eso rige el precio estándar.
+                            Si tus fechas caen en una temporada, el precio de esas noches puede variar.</span>
+                    </div>
                 </c:when>
                 <c:otherwise>
-                    <p class="precio-aclaracion">
-                        Los precios son estándar y pueden variar dependiendo de la temporada
+                    <p class="precio-aclaracion temporadas-aclaracion">
+                        Si tu estadía abarca dos temporadas, cada noche se cobra al precio de su temporada.
                     </p>
                 </c:otherwise>
             </c:choose>

@@ -561,6 +561,30 @@ body {
 }
 
 
+/* Aviso de que hoy no rige ninguna temporada y el precio es el estándar (informativo) */
+.aviso-precio-estandar {
+    margin-top: 14px;
+    padding: 12px 14px;
+
+    background: #fff8e6;
+    border: 1px solid #f5dfa3;
+    border-radius: 10px;
+
+    color: #6b4a00;
+
+    font-family: "Nunito Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+
+.aviso-precio-estandar strong {
+    display: block;
+
+    margin-bottom: 2px;
+}
+
+
 /* Aviso de que la reserva incluye un colchón extra (informativo, no es un error) */
 .aviso-colchon {
     margin-top: 10px;
