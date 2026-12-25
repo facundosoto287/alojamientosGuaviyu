@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="${ctx}/css/header.css">
     <link rel="stylesheet" href="${ctx}/css/footer.css">
     <!-- ?v=2 obliga al navegador a bajar el CSS nuevo (subilo cuando lo cambies) -->
-    <link rel="stylesheet" href="${ctx}/css/sobreNosotros.css?v=5">
+    <link rel="stylesheet" href="${ctx}/css/sobreNosotros.css?v=6">
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/loading.css">
 </head>
@@ -92,32 +92,6 @@
                     <p>Apoyamos el desarrollo local y promovemos un turismo responsable y sostenible.</p>
                 </div>
             </article>
-        </div>
-    </section>
-
-    <!-- ===== Equipo (los datos vienen del servlet) ===== -->
-    <section class="equipo">
-        <div class="contenedor">
-            <div class="equipo__titulo">
-                <svg class="equipo__estrella" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>
-                <div>
-                    <h2>Nuestro equipo</h2>
-                    <p>Las personas que hacen posible Alojamientos Guaviyú</p>
-                </div>
-            </div>
-
-            <div class="equipo__grilla">
-                <c:forEach var="miembro" items="${equipo}">
-                    <article class="tarjeta">
-                        <img src="${ctx}/${miembro.foto}" alt="Foto de ${miembro.nombre}" class="tarjeta__foto">
-                        <div>
-                            <h3>${miembro.nombre}</h3>
-                            <p class="tarjeta__cargo">${miembro.cargo}</p>
-                            <p class="tarjeta__lugar">${miembro.lugar}</p>
-                        </div>
-                    </article>
-                </c:forEach>
-            </div>
         </div>
     </section>
 </main>
