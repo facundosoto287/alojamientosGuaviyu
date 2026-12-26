@@ -28,7 +28,7 @@
 
 
     <!-- CSS propio -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css?v=4">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/alojamiento-detalle.css?v=5">
 
 
     <!-- CSS compartidos -->
@@ -662,24 +662,31 @@
                 <span>por noche<c:if test="${not empty temporadaActual}"> · temporada ${fn:toLowerCase(temporadaActual.tipo.nombre)}</c:if></span>
             </div>
 
+            <%-- BAJA / MEDIA / ALTA: solo si esta casa tiene períodos cargados que todavía no terminaron --%>
+            <c:if test="${hayTemporadas}">
+                <ul class="temporadas-chips" aria-label="Temporadas">
+                    <c:forEach var="tipo" items="${tiposTemporada}">
+                        <c:set var="esActual" value="${not empty temporadaActual and temporadaActual.tipo == tipo}"/>
+                        <li class="temporada-chip ${esActual ? 'actual' : ''}" ${esActual ? 'aria-current="true"' : ''}>
+                            <c:if test="${esActual}"><span class="temporada-ahora">Ahora</span></c:if>
+                            ${tipo.nombre}
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:if>
+
             <c:choose>
-                <c:when test="${hayTemporadas}">
-                    <ul class="temporadas-chips" aria-label="Temporadas">
-                        <c:forEach var="tipo" items="${tiposTemporada}">
-                            <c:set var="esActual" value="${not empty temporadaActual and temporadaActual.tipo == tipo}"/>
-                            <li class="temporada-chip ${esActual ? 'actual' : ''}" ${esActual ? 'aria-current="true"' : ''}>
-                                <c:if test="${esActual}"><span class="temporada-ahora">Ahora</span></c:if>
-                                ${tipo.nombre}
-                            </li>
-                        </c:forEach>
-                    </ul>
-                    <p class="precio-aclaracion temporadas-aclaracion">
-                        Si tu estadía abarca dos temporadas, cada noche se cobra al precio de su temporada.
-                    </p>
+                <%-- Hoy no rige ninguna temporada (haya períodos cargados o no): se avisa que el precio es el estándar --%>
+                <c:when test="${empty temporadaActual}">
+                    <div class="aviso-precio-estandar" role="note">
+                        <strong>Precio estándar</strong>
+                        <span>En este momento no estamos en ninguna temporada, por eso rige el precio estándar.
+                            Si tus fechas caen en una temporada, el precio de esas noches puede variar.</span>
+                    </div>
                 </c:when>
                 <c:otherwise>
-                    <p class="precio-aclaracion">
-                        Los precios son estándar y pueden variar dependiendo de la temporada
+                    <p class="precio-aclaracion temporadas-aclaracion">
+                        Si tu estadía abarca dos temporadas, cada noche se cobra al precio de su temporada.
                     </p>
                 </c:otherwise>
             </c:choose>
@@ -699,8 +706,10 @@
                 </p>
 
 
-                <%-- Error que se muestra si se pide una fecha fuera del plazo: lo usan esta página y el calendario --%>
+                <%-- Errores que se muestran si se piden fechas fuera de lo permitido: los usan esta página y el calendario --%>
                 <c:set var="mensajePlazo" value="No podés reservar con más de ${diasAnticipacion} días de anticipación. Elegí fechas hasta el ${ultimaFechaReservableTexto}, incluido el día de salida. Para más adelante puede que todavía no estén definidos los precios."/>
+                <c:set var="mensajeNochesVerano" value="En enero y febrero la estadía debe ser de al menos ${nochesMinimasEneroFebrero} noches. Si querés reservar menos noches, podés consultarnos por WhatsApp."/>
+                <c:set var="mensajeNochesMinimas" value="La estadía debe ser de al menos dos noches"/>
 
                 <!-- Calendario -->
                 <div class="calendario-reserva">
@@ -709,15 +718,24 @@
                            class="calendario-reserva-input"
                            data-fecha-maxima="${ultimaFechaReservable}"
                            data-mensaje-plazo="${mensajePlazo}"
+                           data-noches-minimas="${nochesMinimas}"
+                           data-noches-minimas-verano="${nochesMinimasEneroFebrero}"
+                           data-mensaje-noches-verano="${mensajeNochesVerano}"
+                           data-mensaje-noches-minimas="${mensajeNochesMinimas}"
                            aria-label="Seleccionar fechas de reserva">
                 </div>
 
-                <%-- Aparece ya al cargar si el servidor rechazó unas fechas fuera de plazo --%>
+                <%-- Aparece ya al cargar si el servidor rechazó unas fechas: fuera de plazo o con pocas noches --%>
+                <c:set var="avisoServidor" value="${param.aviso == 'anticipacion' or param.aviso == 'noches'}"/>
                 <div id="mensajeReserva"
                      class="mensaje-reserva"
                      role="alert"
-                     ${param.aviso == 'anticipacion' ? '' : 'hidden'}>
-                    <c:if test="${param.aviso == 'anticipacion'}">${mensajePlazo}</c:if>
+                     ${avisoServidor ? '' : 'hidden'}>
+                    <c:choose>
+                        <c:when test="${param.aviso == 'anticipacion'}">${mensajePlazo}</c:when>
+                        <c:when test="${param.aviso == 'noches' and param.minimo == nochesMinimasEneroFebrero}">${mensajeNochesVerano}</c:when>
+                        <c:when test="${param.aviso == 'noches'}">${mensajeNochesMinimas}</c:when>
+                    </c:choose>
                 </div>
 
                 <!-- Fechas ocupadas enviadas desde Java -->
@@ -889,7 +907,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
-<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js?v=3"></script>
+<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js?v=4"></script>
 
 <!-- Mapa de la ubicación (Leaflet) -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

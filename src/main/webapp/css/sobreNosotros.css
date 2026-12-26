@@ -178,45 +178,7 @@ main .etiqueta {   /* igual que .titulo-etiqueta del inicio */
 .valor__icono--azul     { background: #e4ecfb; } .valor__icono--azul svg     { fill: var(--azul); }
 .valor__icono--verde    { background: #e2f3e4; } .valor__icono--verde svg    { fill: #2e8b3d; }
 
-/* ===== Equipo ===== */
-.equipo { border-top: 1px solid var(--borde); padding: 24px 0 48px; }
-
-.equipo__titulo { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px 26px; }
-.equipo__estrella { width: 38px; fill: var(--amarillo); }
-.equipo__titulo h2 { color: #0b3d91; font-size: 30px; font-weight: 700; line-height: 1.1; }
-.equipo__titulo p { color: var(--texto-suave); }
-
-.equipo__grilla {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-}
-
-main .tarjeta {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    background: var(--blanco);
-    border-radius: 10px;
-    padding: 14px 24px;
-    box-shadow: var(--sombra);
-}
-main .tarjeta__foto {
-    width: 140px; height: 140px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-    background: #dfe6f3;
-}
-main .tarjeta h3 { color: var(--azul-oscuro); font-size: 19px; font-weight: 700; margin-bottom: 6px; }
-main .tarjeta__cargo { color: var(--texto); font-size: 15px; margin-bottom: 6px; }
-main .tarjeta__lugar { color: var(--texto-suave); font-size: 15px; }
-
 /* ===== Responsive ===== */
-@media (max-width: 1100px) {
-    .equipo__grilla { grid-template-columns: 1fr 1fr; }
-}
-
 @media (max-width: 860px) {
     .nosotros { grid-template-columns: 1fr; }
     .nosotros__texto { padding-right: 0; border-right: none; }
@@ -245,10 +207,6 @@ main .tarjeta__lugar { color: var(--texto-suave); font-size: 15px; }
 }
 
 @media (max-width: 600px) {
-    .equipo__grilla { grid-template-columns: 1fr; }
-    .equipo__titulo { margin-left: 0; }
-    main .tarjeta__foto { width: 100px; height: 100px; }
-    main .tarjeta { gap: 18px; padding: 14px 18px; }
     .valor { gap: 16px; }
     .valor__icono { width: 56px; height: 56px; }
     .valor__icono svg { width: 26px; }

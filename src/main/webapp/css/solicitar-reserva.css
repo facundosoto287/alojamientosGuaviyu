@@ -605,6 +605,55 @@ body {
 }
 
 
+/*ESTADÍA EN MÁS DE UNA TEMPORADA (informativo)*/
+
+.resumen-temporadas {
+    margin: 0 0 1rem;
+
+    padding: .9rem 1rem;
+
+    border: 1px solid #cfe0fb;
+    border-radius: 10px;
+
+    background: #eef5ff;
+
+    color: #0b3d91;
+
+    font-size: .82rem;
+    line-height: 1.45;
+}
+
+.resumen-temporadas strong {
+    display: block;
+
+    margin-bottom: .2rem;
+}
+
+.resumen-temporadas p {
+    margin: 0 0 .4rem;
+}
+
+.resumen-temporadas ul {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.resumen-temporadas li {
+    display: flex;
+    flex-direction: column;
+
+    padding: .35rem 0;
+
+    border-top: 1px solid #d9e6fb;
+}
+
+.resumen-temporadas li b {
+    font-weight: 800;
+}
+
+
 /*AVISO*/
 
 .resumen-aviso {

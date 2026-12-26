@@ -88,8 +88,14 @@ public class SolicitarReservaServlet extends HttpServlet {
         /*Validaciones básicas.*/
         long cantidadNoches = ChronoUnit.DAYS.between(fechaIngreso, fechaSalida);
 
-        if (cantidadHuespedes < 1 || cantidadNoches < 2) {
+        if (cantidadHuespedes < 1) {
             response.sendRedirect(request.getContextPath() + "/alojamiento-detalle?id=" + alojamientoId);
+            return;
+        }
+
+        int nochesMinimas = Reserva.nochesMinimas(fechaIngreso, fechaSalida);
+        if (cantidadNoches < nochesMinimas) {
+            response.sendRedirect(urlPocasNoches(request, alojamientoId, nochesMinimas));
             return;
         }
 
@@ -199,6 +205,12 @@ public class SolicitarReservaServlet extends HttpServlet {
             throw new ServletException("Error al preparar la solicitud de reserva", e);
         }
     }
+    /** La página del alojamiento, avisando que la estadía pedida es más corta que el mínimo de noches. */
+    private String urlPocasNoches(HttpServletRequest request, int alojamientoId, int nochesMinimas) {
+        return request.getContextPath() + "/alojamiento-detalle?id=" + alojamientoId
+                + "&aviso=noches&minimo=" + nochesMinimas + "#bloqueDisponibilidad";
+    }
+
     /** La página del alojamiento, avisando que las fechas pedidas superan el plazo de anticipación. */
     private String urlFueraDePlazo(HttpServletRequest request, int alojamientoId) {
         return request.getContextPath() + "/alojamiento-detalle?id=" + alojamientoId
@@ -267,6 +279,13 @@ public class SolicitarReservaServlet extends HttpServlet {
             if (cantidadHuespedes < 1 || !fechaSalida.isAfter(fechaIngreso)) {
 
                 response.sendRedirect(request.getContextPath() + "/alojamiento-detalle?id=" + alojamientoId);
+                return;
+            }
+
+            // Se vuelve a controlar al enviar, igual que el plazo: el calendario del navegador no alcanza
+            int nochesMinimas = Reserva.nochesMinimas(fechaIngreso, fechaSalida);
+            if (ChronoUnit.DAYS.between(fechaIngreso, fechaSalida) < nochesMinimas) {
+                response.sendRedirect(urlPocasNoches(request, alojamientoId, nochesMinimas));
                 return;
             }
 

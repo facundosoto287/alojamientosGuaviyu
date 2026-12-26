@@ -142,7 +142,28 @@ document
 
 
 /* Último día que se puede reservar (hoy más el plazo de anticipación) y su mensaje de error: vienen del servidor */
-const { fechaMaxima, mensajePlazo } = document.getElementById("calendarioReserva").dataset;
+const { fechaMaxima, mensajePlazo, mensajeNochesVerano, mensajeNochesMinimas } = document.getElementById("calendarioReserva").dataset;
+
+/* Estadía mínima: la normal y la de enero y febrero (también vienen del servidor) */
+const nochesMinimasNormal = Number(document.getElementById("calendarioReserva").dataset.nochesMinimas);
+const nochesMinimasVerano = Number(document.getElementById("calendarioReserva").dataset.nochesMinimasVerano);
+
+/* Noches mínimas de una estadía: las de enero y febrero si alguna de sus noches cae en esos meses */
+function nochesMinimas(ingreso, salida) {
+    const noche = new Date(ingreso);
+
+    while (noche < salida) {
+        const mes = noche.getMonth();   /* 0 = enero, 1 = febrero */
+
+        if (mes === 0 || mes === 1) {
+            return nochesMinimasVerano;
+        }
+
+        noche.setDate(noche.getDate() + 1);
+    }
+
+    return nochesMinimasNormal;
+}
 
 /* Crear calendario */
 const calendarioReserva = flatpickr("#calendarioReserva", {
@@ -208,16 +229,18 @@ const calendarioReserva = flatpickr("#calendarioReserva", {
             const ingreso = fechasSeleccionadas[0];
             const salida = fechasSeleccionadas[1];
 
-            const fechaMinimaSalida = new Date(ingreso);
+            const noches = Math.round((salida - ingreso) / 86400000);
 
-            fechaMinimaSalida.setDate(fechaMinimaSalida.getDate() + 2);
+            const minimo = nochesMinimas(ingreso, salida);
 
-            if (salida < fechaMinimaSalida) {
-                mensajeReserva.textContent = "La estadía debe ser de al menos dos noches";
+            if (noches < minimo) {
+                /* En enero y febrero el mínimo es más largo y se invita a consultar por WhatsApp */
+                mensajeReserva.textContent = minimo > nochesMinimasNormal ? mensajeNochesVerano : mensajeNochesMinimas;
 
                 mensajeReserva.hidden = false;
 
-                calendarioReserva.clear();
+                /* El segundo "false" deja el calendario en el mes que la persona está mirando */
+                calendarioReserva.clear(true, false);
 
                 inputFechaIngreso.value = "";
                 inputFechaSalida.value = "";
