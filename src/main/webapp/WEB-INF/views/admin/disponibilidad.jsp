@@ -56,8 +56,12 @@
 .planilla-muestra.feriado { background: #ffcc99; }
 
 /* La grilla */
-.planilla-caja { overflow-x: auto; border: 1px solid var(--linea); border-radius: 14px; background: #fff; }
-.planilla-controles { display: flex; justify-content: flex-end; align-items: center; gap: .6rem; margin-bottom: .55rem; }
+/* position: relative => los textos ocultos para lectores de pantalla (.solo-lector) quedan dentro de la caja y no ensanchan la página */
+.planilla-caja { position: relative; overflow-x: auto; border: 1px solid var(--linea); border-radius: 14px; background: #fff; }
+.planilla-controles { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .6rem; margin-bottom: .55rem; }
+.planilla-controles-acciones, .planilla-controles-vista { display: flex; align-items: center; gap: .6rem; }
+.boton-hoy { display: inline-flex; align-items: center; gap: .4rem; }
+.boton-hoy svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .planilla-zoom { display: inline-flex; border: 1px solid var(--linea); border-radius: 9px; overflow: hidden; background: #fff; }
 .planilla-zoom button { height: 38px; min-width: 38px; padding: 0 .6rem; border: 0; background: #fff; color: var(--azul-700); font: 700 1rem var(--fuente-texto); cursor: pointer; }
 .planilla-zoom button + button { border-left: 1px solid var(--linea); }
@@ -228,6 +232,46 @@ body.planilla-abierta {
     .celda-libre .celda-mas { display: none; }
 }
 
+/* Navegadores que no usan ::-webkit-scrollbar (Firefox): barras del sistema, con color */
+@supports not selector(::-webkit-scrollbar) {
+    .planilla-caja { scrollbar-width: auto; scrollbar-color: var(--azul-600) #dfe8f7; }
+}
+.planilla-ayuda { display: none; margin: 0 0 .5rem; color: var(--texto-suave); font-size: .82rem; line-height: 1.35; }
+
+/* ===================== CELULAR ===================== */
+/* Cada casa conserva un ancho cómodo y la planilla se desliza de costado, con los días y los nombres siempre a la vista */
+@media (max-width: 760px) {
+    .leyenda-planilla { font-size: .85rem; gap: .5rem 1rem; }
+
+    /* Botones: más grandes para el dedo, "Hoy" y "Precios y colores" en una fila y el zoom debajo */
+    .planilla-controles { justify-content: space-between; gap: .5rem; }
+    .planilla-controles-acciones { width: 100%; }
+    .planilla-controles-acciones .btn { flex: 1 1 0; justify-content: center; min-height: 44px; padding: .5rem .6rem; font-size: .92rem; white-space: nowrap; }
+    .planilla-controles-vista { margin-left: auto; }
+    .planilla-zoom button, .boton-ampliar-planilla { height: 44px; min-width: 44px; }
+    .boton-ampliar-planilla { width: 44px; }
+
+    /* La caja se desliza en los dos sentidos: el encabezado y la columna de días quedan fijos */
+    .planilla-caja { max-height: 72vh; -webkit-overflow-scrolling: touch; }
+
+    /* Barras de desplazamiento siempre visibles y gruesas (si no, el celular las esconde): una de costado y otra de arriba a abajo */
+    .planilla-caja::-webkit-scrollbar { width: 16px; height: 16px; }
+    .planilla-caja::-webkit-scrollbar-track { background: #dfe8f7; }
+    .planilla-caja::-webkit-scrollbar-thumb { background: var(--azul-600); border-radius: 10px; border: 3px solid #dfe8f7; }
+    .planilla-caja::-webkit-scrollbar-corner { background: #dfe8f7; }
+    .planilla-ayuda { display: block; }
+    .planilla-ampliada { padding: 10px; }
+    .planilla-ampliada .planilla-caja { max-height: none; }
+
+    .planilla { min-width: calc(64px + var(--casas, 6) * 132px); }
+    .planilla .dia { width: 64px; padding: .4rem .35rem; font-size: .95rem; }
+    .planilla thead th { padding: .6rem .35rem; font-size: .8rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .planilla .dia small { font-size: .65rem; }
+    .celda-precio { font-size: .85rem; }
+    .reserva-bloque strong { font-size: .9rem; }
+    .reserva-bloque .info { font-size: .78rem; }
+}
+
 /* Disponibilidad · Todas las casas: el nombre de cada casa lleva a su calendario */
 .planilla thead th a { color: inherit; text-decoration: none; }
 .planilla thead th a:hover, .planilla thead th a:focus-visible { text-decoration: underline; }
@@ -389,37 +433,56 @@ body.planilla-abierta {
         <section class="tarjeta"><p class="muted">Todavía no hay alojamientos cargados.</p></section>
     </c:when>
     <c:otherwise>
-              <div class="planilla-controles">
-                  <button type="button" class="btn btn-secundario" id="botonIrHoy"
-                          data-mes-actual="${base}/disponibilidad?mes=${mesActual}">Ir a hoy</button>
-                  <button type="button" class="btn btn-secundario" data-abrir-dias>🎨 Precios y colores</button>
-                  <div class="planilla-zoom" role="group" aria-label="Zoom de la planilla">
-                      <button type="button" id="zoomMenos" aria-label="Alejar" title="Alejar">−</button>
-                      <button type="button" id="zoomRestablecer" title="Tamaño normal">100%</button>
-                      <button type="button" id="zoomMas" aria-label="Acercar" title="Acercar">+</button>
-                  </div>
-            <button type="button"
-                    class="boton-ampliar-planilla"
-                    id="botonAmpliarPlanilla"
-                    aria-label="Ampliar calendario"
-                    title="Ampliar calendario">
+        <div class="planilla-controles">
 
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M8 3H3v5"/>
-                    <path d="M3 3l6 6"/>
-                    <path d="M16 3h5v5"/>
-                    <path d="M21 3l-6 6"/>
-                    <path d="M8 21H3v-5"/>
-                    <path d="M3 21l6-6"/>
-                    <path d="M16 21h5v-5"/>
-                    <path d="M21 21l-6-6"/>
-                </svg>
+            <div class="planilla-controles-acciones">
+                <button type="button" class="btn btn-secundario boton-hoy" id="botonIrHoy"
+                        aria-label="Ir a hoy" title="Ir a hoy"
+                        data-mes-actual="${base}/disponibilidad?mes=${mesActual}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M8 3v4M16 3v4M3 10h18"/>
+                        <circle cx="12" cy="15" r="1.6"/>
+                    </svg>
+                    <span>Hoy</span>
+                </button>
+                <button type="button" class="btn btn-secundario" data-abrir-dias>
+                    <span aria-hidden="true">🎨</span> Precios y colores
+                </button>
+            </div>
 
-            </button>
+            <div class="planilla-controles-vista">
+                <div class="planilla-zoom" role="group" aria-label="Zoom de la planilla">
+                    <button type="button" id="zoomMenos" aria-label="Alejar" title="Alejar">−</button>
+                    <button type="button" id="zoomRestablecer" title="Tamaño normal">100%</button>
+                    <button type="button" id="zoomMas" aria-label="Acercar" title="Acercar">+</button>
+                </div>
+                <button type="button"
+                        class="boton-ampliar-planilla"
+                        id="botonAmpliarPlanilla"
+                        aria-label="Ampliar calendario"
+                        title="Ampliar calendario">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8 3H3v5"/>
+                        <path d="M3 3l6 6"/>
+                        <path d="M16 3h5v5"/>
+                        <path d="M21 3l-6 6"/>
+                        <path d="M8 21H3v-5"/>
+                        <path d="M3 21l6-6"/>
+                        <path d="M16 21h5v-5"/>
+                        <path d="M21 21l-6-6"/>
+                    </svg>
+
+                </button>
+            </div>
         </div>
 
+        <p class="planilla-ayuda">Deslizá la planilla de costado y de arriba a abajo: las casas y los días quedan fijos.</p>
+
         <div class="planilla-caja">
-            <table class="planilla">
+            <%-- --casas: cuántas columnas tiene, para que en el celular cada casa tenga un ancho cómodo --%>
+            <table class="planilla" style="--casas: ${casas.size()}">
                 <caption class="solo-lector">Ocupación de <c:out value="${mesTexto}"/></caption>
                 <thead>
                 <tr>
@@ -1084,12 +1147,17 @@ body.planilla-abierta {
 
                     var tablaPlanilla = cajaPlanilla.querySelector('.planilla');
 
-                    cajaPlanilla.style.overflowX = 'hidden';
-                    cajaPlanilla.style.width = '100%';
-                    cajaPlanilla.style.maxWidth = '100%';
-                    cajaPlanilla.style.minWidth = '0';
+                    // En computadora la planilla se achica para entrar entera; en el celular se desliza de costado
+                    var esCelular = window.matchMedia('(max-width: 760px)').matches;
 
-                    if (tablaPlanilla) {
+                    if (!esCelular) {
+                        cajaPlanilla.style.overflowX = 'hidden';
+                        cajaPlanilla.style.width = '100%';
+                        cajaPlanilla.style.maxWidth = '100%';
+                        cajaPlanilla.style.minWidth = '0';
+                    }
+
+                    if (tablaPlanilla && !esCelular) {
                         tablaPlanilla.style.setProperty('width', '100%', 'important');
                         tablaPlanilla.style.setProperty('min-width', '0', 'important');
                         tablaPlanilla.style.setProperty('max-width', '100%', 'important');
