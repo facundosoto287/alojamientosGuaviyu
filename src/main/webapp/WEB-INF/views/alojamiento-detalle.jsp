@@ -706,8 +706,10 @@
                 </p>
 
 
-                <%-- Error que se muestra si se pide una fecha fuera del plazo: lo usan esta página y el calendario --%>
+                <%-- Errores que se muestran si se piden fechas fuera de lo permitido: los usan esta página y el calendario --%>
                 <c:set var="mensajePlazo" value="No podés reservar con más de ${diasAnticipacion} días de anticipación. Elegí fechas hasta el ${ultimaFechaReservableTexto}, incluido el día de salida. Para más adelante puede que todavía no estén definidos los precios."/>
+                <c:set var="mensajeNochesVerano" value="En enero y febrero la estadía debe ser de al menos ${nochesMinimasEneroFebrero} noches. Si querés reservar menos noches, podés consultarnos por WhatsApp."/>
+                <c:set var="mensajeNochesMinimas" value="La estadía debe ser de al menos dos noches"/>
 
                 <!-- Calendario -->
                 <div class="calendario-reserva">
@@ -716,15 +718,24 @@
                            class="calendario-reserva-input"
                            data-fecha-maxima="${ultimaFechaReservable}"
                            data-mensaje-plazo="${mensajePlazo}"
+                           data-noches-minimas="${nochesMinimas}"
+                           data-noches-minimas-verano="${nochesMinimasEneroFebrero}"
+                           data-mensaje-noches-verano="${mensajeNochesVerano}"
+                           data-mensaje-noches-minimas="${mensajeNochesMinimas}"
                            aria-label="Seleccionar fechas de reserva">
                 </div>
 
-                <%-- Aparece ya al cargar si el servidor rechazó unas fechas fuera de plazo --%>
+                <%-- Aparece ya al cargar si el servidor rechazó unas fechas: fuera de plazo o con pocas noches --%>
+                <c:set var="avisoServidor" value="${param.aviso == 'anticipacion' or param.aviso == 'noches'}"/>
                 <div id="mensajeReserva"
                      class="mensaje-reserva"
                      role="alert"
-                     ${param.aviso == 'anticipacion' ? '' : 'hidden'}>
-                    <c:if test="${param.aviso == 'anticipacion'}">${mensajePlazo}</c:if>
+                     ${avisoServidor ? '' : 'hidden'}>
+                    <c:choose>
+                        <c:when test="${param.aviso == 'anticipacion'}">${mensajePlazo}</c:when>
+                        <c:when test="${param.aviso == 'noches' and param.minimo == nochesMinimasEneroFebrero}">${mensajeNochesVerano}</c:when>
+                        <c:when test="${param.aviso == 'noches'}">${mensajeNochesMinimas}</c:when>
+                    </c:choose>
                 </div>
 
                 <!-- Fechas ocupadas enviadas desde Java -->
@@ -896,7 +907,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
-<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js?v=3"></script>
+<script src="${pageContext.request.contextPath}/js/alojamiento-detalle.js?v=4"></script>
 
 <!-- Mapa de la ubicación (Leaflet) -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

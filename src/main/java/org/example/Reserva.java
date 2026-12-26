@@ -8,6 +8,24 @@ public class Reserva {
     // Los clientes solo pueden reservar dentro de este plazo: más adelante puede no haber precios definidos
     public static final int DIAS_ANTICIPACION_MAXIMA = 90;
 
+    // Estadía mínima que puede pedir un cliente. En enero y febrero (temporada alta) es más larga.
+    public static final int NOCHES_MINIMAS = 2;
+    public static final int NOCHES_MINIMAS_ENERO_FEBRERO = 4;
+
+    /**
+     * Noches mínimas de una estadía: 4 si alguna de sus noches cae en enero o febrero, 2 en los demás casos.
+     * Una estadía menor se puede consultar por WhatsApp.
+     */
+    public static int nochesMinimas(LocalDate ingreso, LocalDate salida) {
+        for (LocalDate noche = ingreso; noche.isBefore(salida); noche = noche.plusDays(1)) {
+            int mes = noche.getMonthValue();
+            if (mes == 1 || mes == 2) {
+                return NOCHES_MINIMAS_ENERO_FEBRERO;
+            }
+        }
+        return NOCHES_MINIMAS;
+    }
+
     /** Último día que puede abarcar (salida incluida) una reserva que un cliente pide hoy. */
     public static LocalDate ultimaFechaReservable(LocalDate hoy) {
         return hoy.plusDays(DIAS_ANTICIPACION_MAXIMA);
