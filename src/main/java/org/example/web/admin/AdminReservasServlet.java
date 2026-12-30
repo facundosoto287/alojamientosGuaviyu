@@ -246,10 +246,16 @@ public class AdminReservasServlet extends AdminServlet {
         }
 
         try {
+            // Cuando solo se cambia de casa, el administrador avisa por su cuenta: no sale el correo de modificación
+            ReservaDetalle antes = reservaDao.obtenerDetallePorId(id);
+            boolean cambiaDeCasa = antes != null && antes.getAlojamientoId() != alojamientoId;
+
             reservaDao.editarReservaAdmin(id, clienteId, alojamientoId, ingreso, salida, huespedes, medioDiaExtra,
                     precioAcordado);
 
-            String avisoCorreo = enviarCorreoReservaModificada(id);
+            String avisoCorreo = cambiaDeCasa
+                    ? " Cambiaste la casa: no se envió correo al cliente."
+                    : enviarCorreoReservaModificada(id);
 
             avisoOk(request, "Reserva #" + id + " actualizada." + avisoCorreo);
 
