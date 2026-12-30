@@ -26,6 +26,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Casos de uso: ver todas / pendientes / confirmadas / canceladas, buscar por cliente, ver reservas de un
@@ -246,10 +247,25 @@ public class AdminReservasServlet extends AdminServlet {
         }
 
         try {
+            // Si lo único que se cambia es la casa, el administrador avisa por su cuenta: no sale el correo.
+            // Si además cambia otra cosa (fechas, huéspedes, precio...), el correo sale como siempre.
+            ReservaDetalle antes = reservaDao.obtenerDetallePorId(id);
+            boolean soloCambiaLaCasa = antes != null
+                    && antes.getAlojamientoId() != alojamientoId
+                    && antes.getFechaIngreso().toLocalDate().equals(ingreso.toLocalDate())
+                    && antes.getFechaSalida().toLocalDate().equals(salida.toLocalDate())
+                    && antes.getCantidadHuespedes() == huespedes
+                    && antes.isMedioDiaExtra() == medioDiaExtra
+                    && Objects.equals(antes.getClienteId(), clienteId)
+                    && (antes.getPrecioAcordado() == null ? precioAcordado == null
+                        : precioAcordado != null && antes.getPrecioAcordado().compareTo(precioAcordado) == 0);
+
             reservaDao.editarReservaAdmin(id, clienteId, alojamientoId, ingreso, salida, huespedes, medioDiaExtra,
                     precioAcordado);
 
-            String avisoCorreo = enviarCorreoReservaModificada(id);
+            String avisoCorreo = soloCambiaLaCasa
+                    ? " Cambiaste solo la casa: no se envió correo al cliente."
+                    : enviarCorreoReservaModificada(id);
 
             avisoOk(request, "Reserva #" + id + " actualizada." + avisoCorreo);
 
