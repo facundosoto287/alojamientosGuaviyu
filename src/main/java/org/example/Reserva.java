@@ -10,10 +10,10 @@ public class Reserva {
 
     // Estadía mínima que puede pedir un cliente. En enero y febrero (temporada alta) es más larga.
     public static final int NOCHES_MINIMAS = 2;
-    public static final int NOCHES_MINIMAS_ENERO_FEBRERO = 4;
+    public static final int NOCHES_MINIMAS_ENERO_FEBRERO = 3;
 
     /**
-     * Noches mínimas de una estadía: 4 si alguna de sus noches cae en enero o febrero, 2 en los demás casos.
+     * Noches mínimas de una estadía: 3 si alguna de sus noches cae en enero o febrero, 2 en los demás casos.
      * Una estadía menor se puede consultar por WhatsApp.
      */
     public static int nochesMinimas(LocalDate ingreso, LocalDate salida) {
